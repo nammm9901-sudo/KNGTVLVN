@@ -4,24 +4,24 @@ import { StepActions } from '../components/AppShell';
 import { MASK_CARDS, MINI_QUIZ, QUICK_REACTIONS } from '../data/workshopContent';
 import { buildHashHref } from '../lib/hashRoute';
 
-export function MasksPage() {
+interface MasksPageProps {
+  pickedQuiz: string[];
+  checkedReactions: number[];
+  onToggleQuiz: (id: string) => void;
+  onToggleReaction: (idx: number) => void;
+}
+
+export function MasksPage({
+  pickedQuiz,
+  checkedReactions,
+  onToggleQuiz,
+  onToggleReaction,
+}: MasksPageProps) {
   const [activeId, setActiveId] = useState<'stress' | 'anxiety' | 'depression'>('stress');
   const [showQuiz, setShowQuiz] = useState(false);
-  const [pickedQuiz, setPickedQuiz] = useState<string[]>([]);
   const [revealedQuiz, setRevealedQuiz] = useState(false);
-  const [checkedReactions, setCheckedReactions] = useState<number[]>([]);
 
   const activeCard = MASK_CARDS.find((c) => c.id === activeId) ?? MASK_CARDS[0];
-
-  function toggleQuiz(id: string) {
-    setPickedQuiz((prev) => (prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]));
-  }
-
-  function toggleReaction(idx: number) {
-    setCheckedReactions((prev) =>
-      prev.includes(idx) ? prev.filter((item) => item !== idx) : [...prev, idx],
-    );
-  }
 
   return (
     <div className="space-y-4">
@@ -93,7 +93,7 @@ export function MasksPage() {
                   <button
                     key={opt.id}
                     type="button"
-                    onClick={() => toggleQuiz(opt.id)}
+                    onClick={() => onToggleQuiz(opt.id)}
                     aria-pressed={picked}
                     className={`min-h-11 px-3 py-2 rounded-xl border text-xs font-semibold text-left transition-colors cursor-pointer ${
                       picked
@@ -130,7 +130,7 @@ export function MasksPage() {
                   <button
                     key={line}
                     type="button"
-                    onClick={() => toggleReaction(idx)}
+                    onClick={() => onToggleReaction(idx)}
                     aria-pressed={checked}
                     className={`w-full text-left px-3 py-2.5 rounded-xl border text-xs leading-relaxed transition-colors cursor-pointer ${
                       checked
