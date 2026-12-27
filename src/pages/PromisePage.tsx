@@ -1,4 +1,4 @@
-import { BookOpen, Download, HeartHandshake, QrCode } from 'lucide-react';
+import { BookOpen, Download, HeartHandshake } from 'lucide-react';
 import { StepActions } from '../components/AppShell';
 import { CLOSING_MESSAGE, PROMISE_SUGGESTIONS } from '../data/workshopContent';
 import { exportPromiseCardPng } from '../lib/cardExport';
@@ -86,22 +86,13 @@ export function PromisePage({ promiseText, onChangePromise }: PromisePageProps) 
             <BookOpen className="w-4 h-4" />
             Mở Mini Handbook &amp; thẻ của bạn
           </a>
-          <div className="grid grid-cols-2 gap-2">
-            <a
-              href={buildHashHref('/handbook', 'support')}
-              className="min-h-11 px-3 rounded-2xl bg-[#fbeae7] text-[#8c2d23] text-xs font-bold inline-flex items-center justify-center gap-1.5"
-            >
-              <HeartHandshake className="w-4 h-4" />
-              Kênh hỗ trợ
-            </a>
-            <a
-              href={buildHashHref('/qr')}
-              className="min-h-11 px-3 rounded-2xl bg-white border border-[#2f3437]/12 text-[#2f3437] text-xs font-bold inline-flex items-center justify-center gap-1.5"
-            >
-              <QrCode className="w-4 h-4" />
-              Chia sẻ QR
-            </a>
-          </div>
+          <a
+            href={buildHashHref('/handbook', 'support')}
+            className="min-h-11 px-4 rounded-2xl bg-[#fbeae7] text-[#8c2d23] text-xs font-bold inline-flex items-center justify-center gap-1.5"
+          >
+            <HeartHandshake className="w-4 h-4" />
+            Kênh hỗ trợ
+          </a>
         </div>
       </section>
 

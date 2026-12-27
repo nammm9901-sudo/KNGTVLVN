@@ -1,4 +1,4 @@
-import { ArrowRight, Gift, HeartHandshake, QrCode, ShieldCheck } from 'lucide-react';
+import { ArrowRight, Gift, HeartHandshake, ShieldCheck } from 'lucide-react';
 import { SITE_CONFIG } from '../config/site';
 import { buildHashHref } from '../lib/hashRoute';
 
@@ -70,19 +70,6 @@ export function HomePage({ hasProgress, onResetJourney }: HomePageProps) {
           </span>
           <span className="text-sm font-bold text-[#2f3437]">Kênh hỗ trợ</span>
           <span className="text-xs text-[#5c6469]">Liên hệ &amp; cẩm nang</span>
-        </a>
-
-        <a
-          href={buildHashHref('/qr')}
-          className="col-span-2 soft-card p-4 flex items-center gap-3 hover:bg-[#f2ece2]/80 transition-colors"
-        >
-          <span className="w-9 h-9 rounded-xl bg-[#f2ece2] text-[#2f3437] flex items-center justify-center shrink-0">
-            <QrCode className="w-4.5 h-4.5" />
-          </span>
-          <div className="min-w-0">
-            <p className="text-sm font-bold text-[#2f3437]">Mã QR chia sẻ</p>
-            <p className="text-xs text-[#5c6469]">Dành cho BTC / lớp</p>
-          </div>
         </a>
       </section>
 

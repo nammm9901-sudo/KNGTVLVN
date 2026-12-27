@@ -61,7 +61,3 @@ export const SITE_CONFIG = {
     },
   ] as SupportChannel[],
 };
-
-export function hasPlaceholderSupportChannels(): boolean {
-  return SITE_CONFIG.supportChannels.some((channel) => channel.isPlaceholder);
-}

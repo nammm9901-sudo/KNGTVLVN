@@ -13,7 +13,7 @@ describe('hashRoute parser', () => {
     expect(parseHashRoute('#/blindbox')).toEqual({ path: '/blindbox', anchor: null });
     expect(parseHashRoute('#/dass-21/')).toEqual({ path: '/dass-21', anchor: null });
     expect(parseHashRoute('#/handbook#support')).toEqual({ path: '/handbook', anchor: 'support' });
-    expect(parseHashRoute('#/qr')).toEqual({ path: '/qr', anchor: null });
+    expect(parseHashRoute('#/qr')).toEqual({ path: '/', anchor: null });
   });
 
   it('builds clean hash hrefs', () => {

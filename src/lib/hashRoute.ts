@@ -9,7 +9,6 @@ export const VALID_ROUTES = [
   '/promise',
   '/dass-21',
   '/handbook',
-  '/qr',
 ] as const;
 
 export type RoutePath = (typeof VALID_ROUTES)[number];

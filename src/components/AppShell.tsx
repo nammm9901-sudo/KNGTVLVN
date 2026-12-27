@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { ArrowLeft, HeartHandshake, Home, QrCode } from 'lucide-react';
+import { ArrowLeft, HeartHandshake, Home } from 'lucide-react';
 import { SITE_CONFIG } from '../config/site';
 import { buildHashHref, type RoutePath } from '../lib/hashRoute';
 
@@ -48,24 +48,14 @@ export function AppShell({ currentPath, children, wide = false }: AppShellProps)
             </span>
           )}
 
-          <div className="flex items-center gap-1.5">
-            <a
-              href={buildHashHref('/handbook', 'support')}
-              aria-label="Kênh hỗ trợ tâm lý"
-              title="Kênh hỗ trợ"
-              className="w-9 h-9 rounded-full flex items-center justify-center text-[#4f7f70] hover:bg-[#e6f0ec] transition-colors"
-            >
-              <HeartHandshake className="w-4.5 h-4.5" />
-            </a>
-            <a
-              href={buildHashHref('/qr')}
-              aria-label="Mã QR truy cập"
-              title="Mã QR"
-              className="w-9 h-9 rounded-full flex items-center justify-center text-[#5c6469] hover:bg-[#f2ece2] transition-colors"
-            >
-              <QrCode className="w-4.5 h-4.5" />
-            </a>
-          </div>
+          <a
+            href={buildHashHref('/handbook', 'support')}
+            aria-label="Kênh hỗ trợ tâm lý"
+            title="Kênh hỗ trợ"
+            className="w-9 h-9 rounded-full flex items-center justify-center text-[#4f7f70] hover:bg-[#e6f0ec] transition-colors"
+          >
+            <HeartHandshake className="w-4.5 h-4.5" />
+          </a>
         </div>
 
         {isJourneyStep && (

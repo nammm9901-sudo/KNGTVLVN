@@ -17,7 +17,6 @@ import { HandbookPage } from './pages/HandbookPage';
 import { HomePage } from './pages/HomePage';
 import { MasksPage } from './pages/MasksPage';
 import { PromisePage } from './pages/PromisePage';
-import { QrStudioPage } from './pages/QrStudioPage';
 
 export function App() {
   const { path } = useHashRoute();
@@ -74,7 +73,7 @@ export function App() {
     setJourney(DEFAULT_JOURNEY_STATE);
   }
 
-  const isWide = path === '/handbook' || path === '/qr';
+  const isWide = path === '/handbook';
 
   let content;
   switch (path) {
@@ -109,9 +108,6 @@ export function App() {
       break;
     case '/handbook':
       content = <HandbookPage openedCardId={journey.openedCardIds[0] ?? null} />;
-      break;
-    case '/qr':
-      content = <QrStudioPage />;
       break;
     default:
       content = <HomePage hasProgress={hasProgress} onResetJourney={handleResetJourney} />;
