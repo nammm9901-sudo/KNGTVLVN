@@ -30,18 +30,23 @@ export function CheckInPage({ weather, onSelectWeather }: CheckInPageProps) {
               type="button"
               onClick={() => onSelectWeather(option.id)}
               aria-pressed={active}
-              className={`text-left rounded-2xl p-4 border-2 transition-all cursor-pointer min-h-34 flex flex-col justify-between ${
+              className={`text-left rounded-2xl p-3.5 border-2 transition-all cursor-pointer flex flex-col justify-start gap-2 ${
                 active
                   ? `${option.bgClass} ${option.borderClass} shadow-sm scale-[1.01]`
                   : 'bg-white/90 border-[#2f3437]/8 hover:border-[#6b9e8e]/45'
               }`}
             >
-              <span className="text-3xl" aria-hidden="true">
-                {option.emoji}
-              </span>
-              <div className="space-y-0.5 pt-2">
+              <div className="flex items-center justify-between gap-1">
+                <span className="text-3xl" aria-hidden="true">
+                  {option.emoji}
+                </span>
+                <span className="text-[11px] font-semibold text-[#4f7f70] bg-[#e6f0ec]/70 px-2 py-0.5 rounded-full whitespace-nowrap">
+                  {option.battery}
+                </span>
+              </div>
+              <div className="space-y-1">
                 <p className="text-sm font-bold text-[#2f3437]">{option.label}</p>
-                <p className="text-xs font-semibold text-[#4f7f70]">{option.battery}</p>
+                <p className="text-[11.5px] leading-snug text-[#5c6469]">{option.description}</p>
               </div>
             </button>
           );
@@ -53,7 +58,7 @@ export function CheckInPage({ weather, onSelectWeather }: CheckInPageProps) {
           className={`blindbox-reveal rounded-2xl p-4 border ${selected.bgClass} ${selected.borderClass}/70 space-y-1`}
         >
           <p className="text-xs font-bold text-[#2f3437]">
-            {selected.emoji} {selected.label} — {selected.description}
+            {selected.emoji} {selected.label} · {selected.battery}
           </p>
           <p className="text-sm leading-relaxed text-[#2f3437]">{selected.warmReply}</p>
         </div>
