@@ -3,7 +3,6 @@ import { useEffect, useState } from 'react';
 export const VALID_ROUTES = [
   '/',
   '/check-in',
-  '/masks',
   '/backpack',
   '/blindbox',
   '/promise',

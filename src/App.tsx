@@ -17,7 +17,6 @@ import { CheckInPage } from './pages/CheckInPage';
 import { Dass21Page } from './pages/Dass21Page';
 import { HandbookPage } from './pages/HandbookPage';
 import { HomePage } from './pages/HomePage';
-import { MasksPage } from './pages/MasksPage';
 import { PromisePage } from './pages/PromisePage';
 import { StatsPage } from './pages/StatsPage';
 
@@ -31,8 +30,6 @@ export function App() {
 
   const hasProgress =
     journey.weather !== null ||
-    journey.pickedQuiz.length > 0 ||
-    journey.checkedReactions.length > 0 ||
     journey.selectedStones.length > 0 ||
     journey.openedCardIds.length > 0 ||
     journey.promiseText.trim().length > 0;
@@ -46,28 +43,6 @@ export function App() {
     changes.push({ category: 'weather', option: weather, delta: 1 });
     sendVoteChanges(changes);
     setJourney((prev) => ({ ...prev, weather }));
-  }
-
-  function handleToggleQuiz(id: string) {
-    const exists = journey.pickedQuiz.includes(id);
-    sendVoteChanges([{ category: 'quiz', option: id, delta: exists ? -1 : 1 }]);
-    setJourney((prev) => ({
-      ...prev,
-      pickedQuiz: exists
-        ? prev.pickedQuiz.filter((item) => item !== id)
-        : [...prev.pickedQuiz, id],
-    }));
-  }
-
-  function handleToggleReaction(idx: number) {
-    const exists = journey.checkedReactions.includes(idx);
-    sendVoteChanges([{ category: 'reactions', option: `r${idx}`, delta: exists ? -1 : 1 }]);
-    setJourney((prev) => ({
-      ...prev,
-      checkedReactions: exists
-        ? prev.checkedReactions.filter((item) => item !== idx)
-        : [...prev.checkedReactions, idx],
-    }));
   }
 
   function handleToggleStone(id: string) {
@@ -132,16 +107,6 @@ export function App() {
   switch (path) {
     case '/check-in':
       content = <CheckInPage weather={journey.weather} onSelectWeather={handleSelectWeather} />;
-      break;
-    case '/masks':
-      content = (
-        <MasksPage
-          pickedQuiz={journey.pickedQuiz}
-          checkedReactions={journey.checkedReactions}
-          onToggleQuiz={handleToggleQuiz}
-          onToggleReaction={handleToggleReaction}
-        />
-      );
       break;
     case '/backpack':
       content = (

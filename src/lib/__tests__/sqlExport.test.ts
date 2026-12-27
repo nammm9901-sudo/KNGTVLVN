@@ -30,7 +30,7 @@ describe('sqlExport for SSMS & CSV', () => {
     expect(csv.startsWith('\uFEFF')).toBe(true);
     expect(csv).toContain('snapshot_at,category,option_key,option_label,vote_count');
     expect(csv).toContain('weather,cloudy');
-    expect(csv).toContain('""bắt đầu làm bài thì sẽ làm dở""');
+    expect(csv).toContain('"Áp lực điểm số, thi cử"');
     expect(csv).toContain(',7');
   });
 });

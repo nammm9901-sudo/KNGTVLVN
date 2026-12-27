@@ -58,63 +58,6 @@ export const WEATHER_OPTIONS: WeatherOption[] = [
   },
 ];
 
-export interface MaskCard {
-  id: 'stress' | 'anxiety' | 'depression';
-  label: string;
-  badgeColor: string;
-  povQuote: string;
-  signs: string;
-  studyExample: string;
-}
-
-export const MASK_CARDS: MaskCard[] = [
-  {
-    id: 'stress',
-    label: 'Stress',
-    badgeColor: 'bg-[#fdf4df] text-[#8d6418]',
-    povQuote: '"Còn 3 cái deadline trong 2 ngày, thở thôi cũng thấy gấp!"',
-    signs: 'Căng thẳng, mệt mỏi, dễ cáu gắt, đau vai gáy, khó thư giãn dù đã xong việc.',
-    studyExample: 'Dồn bài tập cuối kỳ, ôn thi xuyên đêm, kiêm nhiệm CLB và làm thêm.',
-  },
-  {
-    id: 'anxiety',
-    label: 'Lo âu',
-    badgeColor: 'bg-[#e6f0ec] text-[#3c685b]',
-    povQuote: '"Lỡ mai thuyết trình nói vấp thì sao? Lỡ rớt môn rồi tụt lại so với bạn bè thì sao?"',
-    signs: 'Lo lắng quá mức, bồn chồn, tim đập nhanh, khó tập trung, sợ thất bại.',
-    studyExample: 'Sợ bị gọi tên trên lớp, thấp thỏm khi chờ điểm, né tránh bài thuyết trình.',
-  },
-  {
-    id: 'depression',
-    label: 'Trầm cảm',
-    badgeColor: 'bg-[#f1ecf7] text-[#5e4d7a]',
-    povQuote:
-      '"Biết phải làm bài nhưng người như rút cạn pin, chẳng còn hứng thú với thứ mình từng thích..."',
-    signs:
-      'Buồn bã hoặc trống rỗng kéo dài, mất hứng thú, giảm năng lượng, rối loạn giấc ngủ/ăn uống.',
-    studyExample: 'Bỏ dở môn học hay hoạt động yêu thích, tự cô lập, thấy bản thân vô giá trị.',
-  },
-];
-
-export const MINI_QUIZ = {
-  prompt:
-    'Một sinh viên liên tục trì hoãn việc học, mất ngủ vì lo điểm số và tự thấy bản thân vô dụng sau một bài kiểm tra điểm thấp. Theo bạn, bạn ấy có thể đang đối mặt với dấu hiệu nào? (Được chọn nhiều đáp án)',
-  options: [
-    { id: 'A', label: 'Stress' },
-    { id: 'B', label: 'Lo âu' },
-    { id: 'C', label: 'Trầm cảm' },
-    { id: 'D', label: 'Cả ba có thể chồng lấp' },
-  ],
-  takeaway:
-    'Các biểu hiện rất dễ chồng lấp nhau; không phải áp lực nào cũng là bệnh lý, và một vài dấu hiệu đơn lẻ không đủ để kết luận ai đó mắc rối loạn tâm lý. Điều cần quan tâm là mức độ, thời gian kéo dài và mức ảnh hưởng đến sinh hoạt hằng ngày.',
-};
-
-export const QUICK_REACTIONS = [
-  'Thức khuya chỉ vì sợ "bắt đầu làm bài thì sẽ làm dở".',
-  'Mở trang cá nhân của bạn bè rồi tự thấy mình "chưa đủ giỏi".',
-  'Tự nhiên mất hứng thú với chính ngành học mình từng rất thích.',
-];
-
 export const THREE_NO_COMMITMENTS = [
   {
     title: 'KHÔNG có đúng hay sai',

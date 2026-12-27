@@ -6,8 +6,6 @@ const ALLOWLIST: Record<string, string[]> = {
   weather: ['sunny', 'cloudy', 'rainy', 'storm'],
   stones: ['grades', 'deadline', 'family', 'finance', 'peer', 'relationship', 'future'],
   dropped_stone: ['grades', 'deadline', 'family', 'finance', 'peer', 'relationship', 'future'],
-  quiz: ['A', 'B', 'C', 'D'],
-  reactions: ['r0', 'r1', 'r2'],
   blindbox: [
     'card_01',
     'card_02',

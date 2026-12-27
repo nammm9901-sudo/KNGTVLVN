@@ -14,6 +14,7 @@ describe('hashRoute parser', () => {
     expect(parseHashRoute('#/dass-21/')).toEqual({ path: '/dass-21', anchor: null });
     expect(parseHashRoute('#/handbook#support')).toEqual({ path: '/handbook', anchor: 'support' });
     expect(parseHashRoute('#/stats')).toEqual({ path: '/stats', anchor: null });
+    expect(parseHashRoute('#/masks')).toEqual({ path: '/', anchor: null });
     expect(parseHashRoute('#/qr')).toEqual({ path: '/', anchor: null });
   });
 

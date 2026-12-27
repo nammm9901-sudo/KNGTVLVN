@@ -28,8 +28,6 @@ describe('journey storage', () => {
     const state = {
       ...DEFAULT_JOURNEY_STATE,
       weather: 'rainy' as const,
-      pickedQuiz: ['A', 'D'],
-      checkedReactions: [0, 2],
       selectedStones: ['grades', 'deadline'],
       droppedStone: 'deadline',
       openedCardIds: [7],

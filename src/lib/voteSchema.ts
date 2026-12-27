@@ -1,8 +1,6 @@
 import {
   BLIND_BOX_CARDS,
-  MINI_QUIZ,
   PRESSURE_STONES,
-  QUICK_REACTIONS,
   WEATHER_OPTIONS,
 } from '../data/workshopContent';
 
@@ -10,8 +8,6 @@ export type VoteCategory =
   | 'weather'
   | 'stones'
   | 'dropped_stone'
-  | 'quiz'
-  | 'reactions'
   | 'blindbox';
 
 export interface VoteOptionMeta {
@@ -59,18 +55,6 @@ export const VOTE_CATEGORIES: VoteCategoryMeta[] = [
     title: 'Thứ muốn đặt xuống tối nay',
     description: 'Lựa chọn ưu tiên giảm tải (chọn 1)',
     options: PRESSURE_STONES.map((s) => ({ key: s.id, label: s.label })),
-  },
-  {
-    id: 'quiz',
-    title: 'Mini Quiz "Đọc vị tình huống"',
-    description: 'Chọn nhiều đáp án A/B/C/D',
-    options: MINI_QUIZ.options.map((o) => ({ key: o.id, label: `${o.id}. ${o.label}` })),
-  },
-  {
-    id: 'reactions',
-    title: 'Quick Reaction "Nghe quen không?"',
-    description: 'Các tình huống sinh viên thấy đồng cảm',
-    options: QUICK_REACTIONS.map((text, idx) => ({ key: `r${idx}`, label: text })),
   },
   {
     id: 'blindbox',

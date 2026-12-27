@@ -140,7 +140,7 @@ export function BackpackPage({
         )}
       </div>
 
-      <StepActions prevPath="/masks" nextPath="/blindbox" nextLabel="Tiếp: Mở Blind Box →" />
+      <StepActions prevPath="/check-in" nextPath="/blindbox" nextLabel="Tiếp: Mở Blind Box →" />
     </div>
   );
 }
