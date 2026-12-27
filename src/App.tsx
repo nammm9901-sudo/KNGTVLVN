@@ -57,10 +57,10 @@ export function App() {
     }));
   }
 
-  function handleOpenCard(id: number) {
+  function handleOpenCard(boxNumber: number, cardId: number) {
     setJourney((prev) => {
       if (prev.openedCardIds.length > 0) return prev;
-      return { ...prev, openedCardIds: [id] };
+      return { ...prev, openedCardIds: [cardId], openedBoxNumber: boxNumber };
     });
   }
 
@@ -95,7 +95,11 @@ export function App() {
       break;
     case '/blindbox':
       content = (
-        <BlindBoxPage openedCardIds={journey.openedCardIds} onOpenCard={handleOpenCard} />
+        <BlindBoxPage
+          openedCardIds={journey.openedCardIds}
+          openedBoxNumber={journey.openedBoxNumber}
+          onOpenCard={handleOpenCard}
+        />
       );
       break;
     case '/promise':

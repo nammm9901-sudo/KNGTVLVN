@@ -5,24 +5,38 @@ import { exportBlindBoxCardPng } from '../lib/cardExport';
 
 interface BlindBoxPageProps {
   openedCardIds: number[];
-  onOpenCard: (id: number) => void;
+  openedBoxNumber: number | null;
+  onOpenCard: (boxNumber: number, cardId: number) => void;
 }
 
-export function BlindBoxPage({ openedCardIds, onOpenCard }: BlindBoxPageProps) {
-  const openedId = openedCardIds[0] ?? null;
-  const hasOpened = openedId !== null;
-  const activeCard: BlindBoxCard | null =
-    BLIND_BOX_CARDS.find((card) => card.id === openedId) ?? null;
+const BOX_NUMBERS = [1, 2, 3, 4, 5, 6, 7, 8];
 
-  function openById(id: number) {
+function pickRandomItem<T>(items: T[]): T {
+  if (typeof crypto !== 'undefined' && typeof crypto.getRandomValues === 'function') {
+    const buffer = new Uint32Array(1);
+    crypto.getRandomValues(buffer);
+    return items[buffer[0] % items.length];
+  }
+  return items[Math.floor(Math.random() * items.length)];
+}
+
+export function BlindBoxPage({ openedCardIds, openedBoxNumber, onOpenCard }: BlindBoxPageProps) {
+  const openedCardId = openedCardIds[0] ?? null;
+  const hasOpened = openedCardId !== null;
+  const resolvedBoxNumber = hasOpened ? (openedBoxNumber ?? openedCardId) : null;
+  const activeCard: BlindBoxCard | null =
+    BLIND_BOX_CARDS.find((card) => card.id === openedCardId) ?? null;
+
+  function openBox(boxNumber: number) {
     if (hasOpened) return;
-    onOpenCard(id);
+    // Random quote from all 8 messages regardless of which box number was tapped.
+    const randomCard = pickRandomItem(BLIND_BOX_CARDS);
+    onOpenCard(boxNumber, randomCard.id);
   }
 
   function handleRandomOpen() {
     if (hasOpened) return;
-    const pick = BLIND_BOX_CARDS[Math.floor(Math.random() * BLIND_BOX_CARDS.length)];
-    onOpenCard(pick.id);
+    openBox(pickRandomItem(BOX_NUMBERS));
   }
 
   return (
@@ -37,7 +51,7 @@ export function BlindBoxPage({ openedCardIds, onOpenCard }: BlindBoxPageProps) {
         <p className="text-sm text-[#5c6469]">
           {hasOpened
             ? 'Mỗi bạn chỉ được mở 1 túi mù thôi nhé.'
-            : 'Bạn chỉ được mở duy nhất 1 hộp — hãy chọn theo trực giác.'}
+            : '8 thông điệp được xáo ngẫu nhiên trong 8 hộp — bạn chỉ mở duy nhất 1 hộp.'}
         </p>
       </div>
 
@@ -53,21 +67,22 @@ export function BlindBoxPage({ openedCardIds, onOpenCard }: BlindBoxPageProps) {
       )}
 
       <div className="grid grid-cols-4 gap-2.5">
-        {BLIND_BOX_CARDS.map((card) => {
-          const isOpened = openedId === card.id;
+        {BOX_NUMBERS.map((boxNum) => {
+          const boxCode = String(boxNum).padStart(2, '0');
+          const isOpened = resolvedBoxNumber === boxNum;
           const isLocked = hasOpened && !isOpened;
           return (
             <button
-              key={card.id}
+              key={boxNum}
               type="button"
               disabled={isLocked}
-              onClick={() => openById(card.id)}
+              onClick={() => openBox(boxNum)}
               aria-label={
                 isOpened
-                  ? `Thẻ đã mở số ${card.code}`
+                  ? `Hộp đã mở số ${boxCode}`
                   : isLocked
-                    ? `Thẻ số ${card.code} đã khóa`
-                    : `Mở thẻ thông điệp số ${card.code}`
+                    ? `Hộp số ${boxCode} đã khóa`
+                    : `Mở hộp bí mật số ${boxCode}`
               }
               className={`aspect-square rounded-2xl border-2 flex flex-col items-center justify-center transition-all ${
                 isOpened
@@ -84,7 +99,7 @@ export function BlindBoxPage({ openedCardIds, onOpenCard }: BlindBoxPageProps) {
                   {isOpened ? '💌' : '🎁'}
                 </span>
               )}
-              <span className="text-xs font-extrabold text-[#2f3437] mt-0.5">{card.code}</span>
+              <span className="text-xs font-extrabold text-[#2f3437] mt-0.5">{boxCode}</span>
             </button>
           );
         })}
@@ -101,7 +116,7 @@ export function BlindBoxPage({ openedCardIds, onOpenCard }: BlindBoxPageProps) {
               className="text-xs font-bold px-2.5 py-1 rounded-full text-white"
               style={{ backgroundColor: activeCard.accent }}
             >
-              Thẻ {activeCard.code} · {activeCard.title}
+              Hộp {String(resolvedBoxNumber).padStart(2, '0')} · {activeCard.title}
             </span>
             <button
               type="button"
@@ -114,6 +129,9 @@ export function BlindBoxPage({ openedCardIds, onOpenCard }: BlindBoxPageProps) {
           </div>
           <p className="text-base font-semibold leading-relaxed text-[#2f3437]">
             “{activeCard.message}”
+          </p>
+          <p className="text-[11px] text-[#5c6469]">
+            Thông điệp ngẫu nhiên #{activeCard.code} / 08
           </p>
         </article>
       )}

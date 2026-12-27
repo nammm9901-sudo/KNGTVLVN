@@ -30,7 +30,8 @@ describe('journey storage', () => {
       weather: 'rainy' as const,
       selectedStones: ['grades', 'deadline'],
       droppedStone: 'deadline',
-      openedCardIds: [2],
+      openedCardIds: [7],
+      openedBoxNumber: 4,
       promiseText: 'ngủ sớm hơn 30 phút',
     };
     saveJourneyState(state, mem);
@@ -39,6 +40,10 @@ describe('journey storage', () => {
     // Legacy multi-card entries clamp to a single opened blind box card.
     mem.store.set(STORAGE_KEY, JSON.stringify({ ...state, openedCardIds: [2, 5] }));
     expect(loadJourneyState(mem).openedCardIds).toEqual([2]);
+
+    // Out-of-range box numbers degrade cleanly to null.
+    mem.store.set(STORAGE_KEY, JSON.stringify({ ...state, openedBoxNumber: 99 }));
+    expect(loadJourneyState(mem).openedBoxNumber).toBeNull();
 
     const raw = mem.store.get(STORAGE_KEY) ?? '';
     expect(raw).not.toMatch(/dass/i);

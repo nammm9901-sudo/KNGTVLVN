@@ -5,6 +5,7 @@ export interface JourneyState {
   selectedStones: string[];
   droppedStone: string | null;
   openedCardIds: number[];
+  openedBoxNumber: number | null;
   promiseText: string;
 }
 
@@ -21,6 +22,7 @@ export const DEFAULT_JOURNEY_STATE: JourneyState = {
   selectedStones: [],
   droppedStone: null,
   openedCardIds: [],
+  openedBoxNumber: null,
   promiseText: '',
 };
 
@@ -43,6 +45,12 @@ export function loadJourneyState(storage: StorageLike | null = getDefaultStorage
       selectedStones: Array.isArray(parsed.selectedStones) ? parsed.selectedStones : [],
       droppedStone: typeof parsed.droppedStone === 'string' ? parsed.droppedStone : null,
       openedCardIds: Array.isArray(parsed.openedCardIds) ? parsed.openedCardIds.slice(0, 1) : [],
+      openedBoxNumber:
+        typeof parsed.openedBoxNumber === 'number' &&
+        parsed.openedBoxNumber >= 1 &&
+        parsed.openedBoxNumber <= 8
+          ? parsed.openedBoxNumber
+          : null,
       promiseText: typeof parsed.promiseText === 'string' ? parsed.promiseText : '',
     };
   } catch {
