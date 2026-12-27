@@ -16,7 +16,7 @@ interface QrTarget {
 const QR_TARGETS: QrTarget[] = [
   { id: 'home', label: 'Trang chủ (5 bước ngắn)', timing: 'Đầu & cuối buổi', path: '/' },
   { id: 'dass21', label: 'Tự sàng lọc DASS-21', timing: 'HĐ 3 (phút 8–17)', path: '/dass-21' },
-  { id: 'blindbox', label: 'Blind Box 8 thẻ', timing: 'HĐ 6B (phút 29–32)', path: '/blindbox' },
+  { id: 'blindbox', label: 'Blind Box (1 túi mù)', timing: 'HĐ 6B (phút 29–32)', path: '/blindbox' },
   {
     id: 'handbook',
     label: 'Handbook & Kênh hỗ trợ',

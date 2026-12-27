@@ -1,5 +1,4 @@
-import { useState } from 'react';
-import { Download, Sparkles } from 'lucide-react';
+import { Download, Lock, Sparkles } from 'lucide-react';
 import { StepActions } from '../components/AppShell';
 import { BLIND_BOX_CARDS, type BlindBoxCard } from '../data/workshopContent';
 import { exportBlindBoxCardPng } from '../lib/cardExport';
@@ -10,24 +9,20 @@ interface BlindBoxPageProps {
 }
 
 export function BlindBoxPage({ openedCardIds, onOpenCard }: BlindBoxPageProps) {
-  const [activeCardId, setActiveCardId] = useState<number | null>(
-    openedCardIds.length > 0 ? openedCardIds[openedCardIds.length - 1] : null,
-  );
-  const [showAll, setShowAll] = useState(false);
-
+  const openedId = openedCardIds[0] ?? null;
+  const hasOpened = openedId !== null;
   const activeCard: BlindBoxCard | null =
-    BLIND_BOX_CARDS.find((card) => card.id === activeCardId) ?? null;
+    BLIND_BOX_CARDS.find((card) => card.id === openedId) ?? null;
 
   function openById(id: number) {
+    if (hasOpened) return;
     onOpenCard(id);
-    setActiveCardId(id);
   }
 
   function handleRandomOpen() {
-    const unopened = BLIND_BOX_CARDS.filter((card) => !openedCardIds.includes(card.id));
-    const pool = unopened.length > 0 ? unopened : BLIND_BOX_CARDS;
-    const pick = pool[Math.floor(Math.random() * pool.length)];
-    openById(pick.id);
+    if (hasOpened) return;
+    const pick = BLIND_BOX_CARDS[Math.floor(Math.random() * BLIND_BOX_CARDS.length)];
+    onOpenCard(pick.id);
   }
 
   return (
@@ -36,40 +31,59 @@ export function BlindBoxPage({ openedCardIds, onOpenCard }: BlindBoxPageProps) {
         <p className="text-xs font-bold uppercase tracking-wider text-[#6b9e8e]">
           Blind Box Thông Điệp
         </p>
-        <h1 className="text-2xl font-extrabold text-[#2f3437]">Chọn 1 túi mù dành cho bạn</h1>
+        <h1 className="text-2xl font-extrabold text-[#2f3437]">
+          {hasOpened ? 'Thông điệp dành riêng cho bạn' : 'Chọn 1 túi mù dành cho bạn'}
+        </h1>
         <p className="text-sm text-[#5c6469]">
-          Đã mở {openedCardIds.length}/{BLIND_BOX_CARDS.length} thẻ.
+          {hasOpened
+            ? 'Mỗi bạn chỉ được mở 1 túi mù thôi nhé.'
+            : 'Bạn chỉ được mở duy nhất 1 hộp — hãy chọn theo trực giác.'}
         </p>
       </div>
 
-      <button
-        type="button"
-        onClick={handleRandomOpen}
-        className="w-full min-h-12 px-5 rounded-2xl bg-[#f4c97a] text-[#2f3437] text-sm font-extrabold inline-flex items-center justify-center gap-2 shadow-xs hover:bg-[#eab95d] transition-colors cursor-pointer"
-      >
-        <Sparkles className="w-4 h-4" />
-        Xé ngẫu nhiên 1 túi mù
-      </button>
+      {!hasOpened && (
+        <button
+          type="button"
+          onClick={handleRandomOpen}
+          className="w-full min-h-12 px-5 rounded-2xl bg-[#f4c97a] text-[#2f3437] text-sm font-extrabold inline-flex items-center justify-center gap-2 shadow-xs hover:bg-[#eab95d] transition-colors cursor-pointer"
+        >
+          <Sparkles className="w-4 h-4" />
+          Xé ngẫu nhiên 1 túi mù
+        </button>
+      )}
 
       <div className="grid grid-cols-4 gap-2.5">
         {BLIND_BOX_CARDS.map((card) => {
-          const opened = openedCardIds.includes(card.id);
-          const selected = activeCardId === card.id;
+          const isOpened = openedId === card.id;
+          const isLocked = hasOpened && !isOpened;
           return (
             <button
               key={card.id}
               type="button"
+              disabled={isLocked}
               onClick={() => openById(card.id)}
-              aria-label={`Mở thẻ thông điệp số ${card.code}`}
-              className={`aspect-square rounded-2xl border-2 flex flex-col items-center justify-center transition-all cursor-pointer ${
-                selected
+              aria-label={
+                isOpened
+                  ? `Thẻ đã mở số ${card.code}`
+                  : isLocked
+                    ? `Thẻ số ${card.code} đã khóa`
+                    : `Mở thẻ thông điệp số ${card.code}`
+              }
+              className={`aspect-square rounded-2xl border-2 flex flex-col items-center justify-center transition-all ${
+                isOpened
                   ? 'border-[#2f3437] bg-white shadow-sm scale-[1.03]'
-                  : opened
-                    ? 'border-[#6b9e8e]/50 bg-[#e6f0ec]'
-                    : 'border-dashed border-[#6b9e8e]/60 bg-white/90 hover:bg-[#fdf4df]'
+                  : isLocked
+                    ? 'border-[#2f3437]/10 bg-[#f2ece2]/65 opacity-50 cursor-not-allowed'
+                    : 'border-dashed border-[#6b9e8e]/60 bg-white/90 hover:bg-[#fdf4df] cursor-pointer'
               }`}
             >
-              <span className="text-lg">{opened ? '💌' : '🎁'}</span>
+              {isLocked ? (
+                <Lock className="w-4 h-4 text-[#5c6469]" aria-hidden="true" />
+              ) : (
+                <span className="text-lg" aria-hidden="true">
+                  {isOpened ? '💌' : '🎁'}
+                </span>
+              )}
               <span className="text-xs font-extrabold text-[#2f3437] mt-0.5">{card.code}</span>
             </button>
           );
@@ -102,38 +116,6 @@ export function BlindBoxPage({ openedCardIds, onOpenCard }: BlindBoxPageProps) {
             “{activeCard.message}”
           </p>
         </article>
-      )}
-
-      <div className="text-center">
-        <button
-          type="button"
-          onClick={() => setShowAll((prev) => !prev)}
-          className="text-xs font-semibold text-[#4f7f70] underline underline-offset-4 cursor-pointer"
-        >
-          {showAll ? 'Thu gọn danh sách' : 'Xem trọn bộ 8 thông điệp'}
-        </button>
-      </div>
-
-      {showAll && (
-        <div className="space-y-2.5">
-          {BLIND_BOX_CARDS.map((card) => (
-            <div key={card.id} className="soft-card p-4 space-y-1">
-              <div className="flex items-center justify-between gap-2">
-                <p className="text-xs font-bold" style={{ color: card.accent }}>
-                  Thẻ {card.code} – {card.title}
-                </p>
-                <button
-                  type="button"
-                  onClick={() => void exportBlindBoxCardPng(card)}
-                  className="text-[11px] font-semibold text-[#5c6469] hover:text-[#2f3437] cursor-pointer"
-                >
-                  Tải PNG
-                </button>
-              </div>
-              <p className="text-xs leading-relaxed text-[#2f3437]">“{card.message}”</p>
-            </div>
-          ))}
-        </div>
       )}
 
       <StepActions prevPath="/backpack" nextPath="/promise" nextLabel="Tiếp: Lời hứa nhỏ →" />

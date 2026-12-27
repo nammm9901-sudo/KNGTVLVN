@@ -42,7 +42,7 @@ export function loadJourneyState(storage: StorageLike | null = getDefaultStorage
       weather: parsed.weather ?? null,
       selectedStones: Array.isArray(parsed.selectedStones) ? parsed.selectedStones : [],
       droppedStone: typeof parsed.droppedStone === 'string' ? parsed.droppedStone : null,
-      openedCardIds: Array.isArray(parsed.openedCardIds) ? parsed.openedCardIds : [],
+      openedCardIds: Array.isArray(parsed.openedCardIds) ? parsed.openedCardIds.slice(0, 1) : [],
       promiseText: typeof parsed.promiseText === 'string' ? parsed.promiseText : '',
     };
   } catch {

@@ -84,7 +84,7 @@ export function PromisePage({ promiseText, onChangePromise }: PromisePageProps) 
             className="min-h-11 px-4 rounded-2xl bg-[#e6f0ec] text-[#285e42] text-xs font-bold inline-flex items-center justify-center gap-2 hover:bg-[#d7e8e1] transition-colors"
           >
             <BookOpen className="w-4 h-4" />
-            Mở Mini Handbook &amp; trọn bộ 8 thẻ
+            Mở Mini Handbook &amp; thẻ của bạn
           </a>
           <div className="grid grid-cols-2 gap-2">
             <a

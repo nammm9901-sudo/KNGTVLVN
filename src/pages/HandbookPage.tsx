@@ -17,7 +17,13 @@ const THRESHOLD_ROWS = [
   { label: '🚨 Rất nặng', d: '≥ 28', a: '≥ 20', s: '≥ 34' },
 ];
 
-export function HandbookPage() {
+interface HandbookPageProps {
+  openedCardId: number | null;
+}
+
+export function HandbookPage({ openedCardId }: HandbookPageProps) {
+  const openedCard = BLIND_BOX_CARDS.find((card) => card.id === openedCardId) ?? null;
+
   return (
     <div className="space-y-5">
       <div className="flex items-start justify-between gap-3">
@@ -148,17 +154,25 @@ export function HandbookPage() {
       </section>
 
       <section className="soft-card p-5 space-y-3">
-        <h2 className="text-base font-extrabold text-[#2f3437]">Trọn bộ 8 thẻ Blind Box</h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-          {BLIND_BOX_CARDS.map((card) => (
-            <div key={card.id} className="rounded-2xl bg-[#faf7f2] border border-[#2f3437]/8 p-3.5 space-y-1">
-              <p className="text-xs font-bold" style={{ color: card.accent }}>
-                Thẻ {card.code} – {card.title}
-              </p>
-              <p className="text-xs leading-relaxed text-[#2f3437]">“{card.message}”</p>
-            </div>
-          ))}
-        </div>
+        <h2 className="text-base font-extrabold text-[#2f3437]">Thông điệp Blind Box của bạn</h2>
+        {openedCard ? (
+          <div className="rounded-2xl bg-[#faf7f2] border border-[#2f3437]/8 p-4 space-y-1.5">
+            <p className="text-xs font-bold" style={{ color: openedCard.accent }}>
+              Thẻ {openedCard.code} – {openedCard.title}
+            </p>
+            <p className="text-sm leading-relaxed text-[#2f3437]">“{openedCard.message}”</p>
+          </div>
+        ) : (
+          <div className="rounded-2xl bg-[#fdf4df]/70 border border-[#f4c97a] p-4 flex items-center justify-between gap-3">
+            <p className="text-xs text-[#7c5811]">Bạn chưa mở túi mù của mình (chỉ mở 1 lần).</p>
+            <a
+              href={buildHashHref('/blindbox')}
+              className="no-print shrink-0 px-3 py-2 rounded-xl bg-[#f4c97a] text-[#2f3437] text-xs font-bold"
+            >
+              Mở ngay →
+            </a>
+          </div>
+        )}
       </section>
     </div>
   );

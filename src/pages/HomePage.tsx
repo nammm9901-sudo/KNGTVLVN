@@ -1,4 +1,4 @@
-import { ArrowRight, BookOpen, Gift, HeartHandshake, QrCode, ShieldCheck } from 'lucide-react';
+import { ArrowRight, Gift, HeartHandshake, QrCode, ShieldCheck } from 'lucide-react';
 import { SITE_CONFIG } from '../config/site';
 import { buildHashHref } from '../lib/hashRoute';
 
@@ -51,17 +51,6 @@ export function HomePage({ hasProgress, onResetJourney }: HomePageProps) {
 
       <section className="grid grid-cols-2 gap-3" aria-label="Lối tắt nhanh">
         <a
-          href={buildHashHref('/handbook')}
-          className="soft-card p-4 flex flex-col gap-2 hover:bg-[#e6f0ec]/70 transition-colors"
-        >
-          <span className="w-9 h-9 rounded-xl bg-[#e6f0ec] text-[#4f7f70] flex items-center justify-center">
-            <BookOpen className="w-4.5 h-4.5" />
-          </span>
-          <span className="text-sm font-bold text-[#2f3437]">Mini Handbook</span>
-          <span className="text-xs text-[#5c6469]">Mẹo &amp; 8 thẻ</span>
-        </a>
-
-        <a
           href={buildHashHref('/dass-21')}
           className="soft-card p-4 flex flex-col gap-2 hover:bg-[#fdf4df]/70 transition-colors"
         >
@@ -80,18 +69,20 @@ export function HomePage({ hasProgress, onResetJourney }: HomePageProps) {
             <HeartHandshake className="w-4.5 h-4.5" />
           </span>
           <span className="text-sm font-bold text-[#2f3437]">Kênh hỗ trợ</span>
-          <span className="text-xs text-[#5c6469]">Mở lời khi cần</span>
+          <span className="text-xs text-[#5c6469]">Liên hệ &amp; cẩm nang</span>
         </a>
 
         <a
           href={buildHashHref('/qr')}
-          className="soft-card p-4 flex flex-col gap-2 hover:bg-[#f2ece2]/80 transition-colors"
+          className="col-span-2 soft-card p-4 flex items-center gap-3 hover:bg-[#f2ece2]/80 transition-colors"
         >
-          <span className="w-9 h-9 rounded-xl bg-[#f2ece2] text-[#2f3437] flex items-center justify-center">
+          <span className="w-9 h-9 rounded-xl bg-[#f2ece2] text-[#2f3437] flex items-center justify-center shrink-0">
             <QrCode className="w-4.5 h-4.5" />
           </span>
-          <span className="text-sm font-bold text-[#2f3437]">Mã QR chia sẻ</span>
-          <span className="text-xs text-[#5c6469]">Dành cho BTC / lớp</span>
+          <div className="min-w-0">
+            <p className="text-sm font-bold text-[#2f3437]">Mã QR chia sẻ</p>
+            <p className="text-xs text-[#5c6469]">Dành cho BTC / lớp</p>
+          </div>
         </a>
       </section>
 

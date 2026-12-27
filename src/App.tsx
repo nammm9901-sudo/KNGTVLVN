@@ -59,12 +59,10 @@ export function App() {
   }
 
   function handleOpenCard(id: number) {
-    setJourney((prev) => ({
-      ...prev,
-      openedCardIds: prev.openedCardIds.includes(id)
-        ? prev.openedCardIds
-        : [...prev.openedCardIds, id],
-    }));
+    setJourney((prev) => {
+      if (prev.openedCardIds.length > 0) return prev;
+      return { ...prev, openedCardIds: [id] };
+    });
   }
 
   function handleChangePromise(promiseText: string) {
@@ -110,7 +108,7 @@ export function App() {
       content = <Dass21Page />;
       break;
     case '/handbook':
-      content = <HandbookPage />;
+      content = <HandbookPage openedCardId={journey.openedCardIds[0] ?? null} />;
       break;
     case '/qr':
       content = <QrStudioPage />;
