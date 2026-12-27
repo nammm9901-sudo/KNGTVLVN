@@ -35,7 +35,7 @@ export function HomePage({ hasProgress, onResetJourney }: HomePageProps) {
             href={buildHashHref('/check-in')}
             className="w-full min-h-13 px-6 rounded-2xl bg-[#6b9e8e] text-white font-bold text-base inline-flex items-center justify-center gap-2 shadow-sm hover:bg-[#4f7f70] transition-colors"
           >
-            Bắt đầu (5 bước ngắn)
+            Bắt đầu (5 bước)
             <ArrowRight className="w-4.5 h-4.5" />
           </a>
 
