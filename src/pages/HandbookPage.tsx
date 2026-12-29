@@ -1,5 +1,5 @@
-import { MessageCircleQuestion, Printer } from 'lucide-react';
-import { SITE_CONFIG } from '../config/site';
+import { Building2, ExternalLink, MapPin, MessageCircleQuestion, Phone, Printer } from 'lucide-react';
+import { SITE_CONFIG, type SupportChannel } from '../config/site';
 import {
   BLIND_BOX_CARDS,
   EMPATHY_COMPARISONS,
@@ -12,6 +12,27 @@ import { buildHashHref } from '../lib/hashRoute';
 interface HandbookPageProps {
   openedCardId: number | null;
 }
+
+const SUPPORT_TONE_STYLES: Record<
+  SupportChannel['accentTone'],
+  { card: string; category: string; callBtn: string }
+> = {
+  school: {
+    card: 'bg-[#faf7f2] border-[#6b9e8e]/25 border-l-[#6b9e8e]',
+    category: 'text-[#4f7f70]',
+    callBtn: 'bg-[#e6f0ec] border-[#6b9e8e]/30 text-[#285e42] hover:bg-[#d7e8e1]',
+  },
+  external: {
+    card: 'bg-[#faf7f2] border-[#f4c97a]/70 border-l-[#e3b055]',
+    category: 'text-[#7c5811]',
+    callBtn: 'bg-[#fdf4df] border-[#f4c97a]/80 text-[#7c5811] hover:bg-[#fae7be]',
+  },
+  medical: {
+    card: 'bg-[#faf7f2] border-[#d97766]/35 border-l-[#d97766]',
+    category: 'text-[#8c2d23]',
+    callBtn: 'bg-[#fbeae7] border-[#d97766]/35 text-[#8c2d23] hover:bg-[#f7d8d2]',
+  },
+};
 
 export function HandbookPage({ openedCardId }: HandbookPageProps) {
   const openedCard = BLIND_BOX_CARDS.find((card) => card.id === openedCardId) ?? null;
@@ -52,32 +73,84 @@ export function HandbookPage({ openedCardId }: HandbookPageProps) {
         </ul>
 
         <div className="space-y-2.5 pt-1">
-          {SITE_CONFIG.supportChannels.map((channel) => (
-            <div
-              key={channel.id}
-              className={`rounded-2xl p-3.5 border text-xs space-y-1 ${
-                channel.isPlaceholder
-                  ? 'bg-[#fdf4df]/75 border-[#f4c97a]'
-                  : 'bg-[#faf7f2] border-[#2f3437]/10'
-              }`}
-            >
-              <p className="font-bold text-[#4f7f70]">{channel.category}</p>
-              <p className="font-bold text-[#2f3437]">{channel.name}</p>
-              <p className="text-[#5c6469]">{channel.detail}</p>
-              {channel.contactHref ? (
-                <a
-                  href={channel.contactHref}
-                  className="inline-block font-bold text-[#2f3437] underline underline-offset-2"
-                >
-                  {channel.contactLabel}
-                </a>
-              ) : (
-                <p className="font-semibold text-[#2f3437]">{channel.contactLabel}</p>
-              )}
-              {channel.note && <p className="text-[11px] text-[#5c6469]">{channel.note}</p>}
-            </div>
-          ))}
+          {SITE_CONFIG.supportChannels.map((channel) => {
+            const tone = SUPPORT_TONE_STYLES[channel.accentTone];
+            return (
+              <article
+                key={channel.id}
+                className={`rounded-2xl p-3.5 border border-l-4 text-xs space-y-2 print:break-inside-avoid ${
+                  channel.isPlaceholder ? 'bg-[#fdf4df]/75 border-[#f4c97a]' : tone.card
+                }`}
+              >
+                <div className="space-y-1">
+                  <div className="flex flex-wrap items-center justify-between gap-1.5">
+                    <p className={`text-[11px] font-bold ${tone.category}`}>{channel.category}</p>
+                    {channel.feeLabel && (
+                      <span
+                        className={`soft-pill px-2 py-0.5 rounded-full text-[10.5px] font-bold whitespace-nowrap ring-1 ring-inset ${
+                          channel.feeTone === 'free'
+                            ? 'bg-[#e6f0ec] text-[#285e42] ring-[#6b9e8e]/25'
+                            : 'bg-[#fdf4df] text-[#7c5811] ring-[#f4c97a]/70'
+                        }`}
+                      >
+                        {channel.feeLabel}
+                      </span>
+                    )}
+                  </div>
+                  <h3 className="text-[13.5px] font-bold leading-snug text-[#2f3437]">
+                    {channel.name}
+                  </h3>
+                </div>
+
+                <div className="space-y-1 text-[#5c6469] leading-relaxed">
+                  {channel.room && (
+                    <p className="flex items-start gap-1.5 font-semibold text-[#2f3437]">
+                      <Building2 className="w-3.5 h-3.5 shrink-0 mt-0.5 text-[#4f7f70]" aria-hidden="true" />
+                      <span>{channel.room}</span>
+                    </p>
+                  )}
+                  <p className="flex items-start gap-1.5">
+                    <MapPin className="w-3.5 h-3.5 shrink-0 mt-0.5 text-[#5c6469]" aria-hidden="true" />
+                    <span>{channel.address}</span>
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap gap-2 pt-0.5">
+                  <a
+                    href={channel.phoneHref}
+                    aria-label={`Gọi ${channel.name} qua số ${channel.phone}`}
+                    className={`btn-tactile min-h-10 px-3 rounded-xl border text-xs font-bold tabular-nums inline-flex items-center justify-center gap-1.5 whitespace-nowrap ${tone.callBtn}`}
+                  >
+                    <Phone className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                    <span>{channel.phone}</span>
+                  </a>
+                  <a
+                    href={channel.websiteHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`Mở ${channel.websiteLabel} của ${channel.name} (mở tab mới)`}
+                    className="btn-tactile min-h-10 px-3 rounded-xl bg-white border border-[#2f3437]/14 text-xs font-bold text-[#2f3437] inline-flex items-center justify-center gap-1.5 whitespace-nowrap hover:bg-[#f2ece2]"
+                  >
+                    <span>{channel.websiteLabel}</span>
+                    <ExternalLink className="w-3.5 h-3.5 shrink-0 text-[#5c6469]" aria-hidden="true" />
+                  </a>
+                </div>
+
+                <p className="hidden print:block text-[10.5px] text-[#5c6469] break-all">
+                  {channel.websiteHref}
+                </p>
+
+                {channel.note && (
+                  <p className="text-[11px] leading-relaxed text-[#5c6469]">{channel.note}</p>
+                )}
+              </article>
+            );
+          })}
         </div>
+
+        <p className="rounded-xl bg-[#fbeae7]/70 border border-[#d97766]/25 px-3.5 py-2.5 text-[11px] leading-relaxed text-[#7e2d23]">
+          Trong tình huống khẩn cấp, hãy liên hệ ngay người thân tin cậy hoặc đến cơ sở y tế gần nhất.
+        </p>
       </section>
 
       <section className="soft-card cv-auto p-5 space-y-3">

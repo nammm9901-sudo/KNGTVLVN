@@ -2,9 +2,15 @@ export interface SupportChannel {
   id: string;
   category: string;
   name: string;
-  detail: string;
-  contactLabel: string;
-  contactHref?: string;
+  address: string;
+  room?: string;
+  phone: string;
+  phoneHref: string;
+  websiteLabel: string;
+  websiteHref: string;
+  feeLabel?: string;
+  feeTone?: 'free' | 'paid';
+  accentTone: 'school' | 'external' | 'medical';
   note?: string;
   isPlaceholder: boolean;
 }
@@ -22,36 +28,65 @@ export const SITE_CONFIG = {
   disclaimerShort:
     'Nội dung thuộc Talkshow Online: Áp lực học tập & Biện pháp đối đầu, không thay thế chẩn đoán hay điều trị y khoa.',
   /**
-   * Cập nhật thông tin liên hệ thật trước khi chia sẻ mã QR công khai.
+   * Các kênh hỗ trợ đã được nhóm cung cấp.
    * Đặt isPlaceholder: false cho từng mục đã xác minh.
    */
   supportChannels: [
     {
-      id: 'university-counseling',
-      category: 'Phòng Tham vấn / Hỗ trợ Tâm lý Sinh viên',
-      name: '[Tên đơn vị tham vấn của trường]',
-      detail: '[Phòng / Tòa nhà / Giờ tiếp sinh viên]',
-      contactLabel: '[Email hoặc số đặt lịch của trường]',
-      note: 'Cập nhật thông tin thật trong src/config/site.ts trước buổi talkshow.',
-      isPlaceholder: true,
+      id: 'hutech-practice-center',
+      category: 'Tại trường · HUTECH',
+      name: 'Trung tâm thực hành tâm lý học Hutech',
+      address: '475A Điện Biên Phủ, Phường 25, Quận Bình Thạnh, TP. HCM',
+      room: 'Tòa & Phòng: A-06.02',
+      phone: '058 570 9160',
+      phoneHref: 'tel:0585709160',
+      websiteLabel: 'Facebook',
+      websiteHref: 'https://www.facebook.com/TamlyhocHUTECH',
+      feeLabel: 'Miễn phí SV HUTECH',
+      feeTone: 'free',
+      accentTone: 'school',
+      isPlaceholder: false,
     },
     {
-      id: 'medical-center',
-      category: 'Cơ sở y tế hoặc chuyên gia tâm lý uy tín',
-      name: '[Tên bệnh viện / Trung tâm tâm lý địa phương]',
-      detail: '[Địa chỉ / Cách đặt lịch khám]',
-      contactLabel: '[Số điện thoại / Website chính thức]',
-      note: 'Ưu tiên cơ sở có chuyên khoa tâm lý lâm sàng hoặc tâm thần.',
-      isPlaceholder: true,
+      id: 'hutech-school-counseling',
+      category: 'Tại trường · HUTECH',
+      name: 'Phòng tư vấn tâm lý học đường Hutech',
+      address: '475A Điện Biên Phủ, Phường 25, Quận Bình Thạnh, TP. HCM',
+      room: 'Tòa & Phòng: A-05.10',
+      phone: '078 974 0684',
+      phoneHref: 'tel:0789740684',
+      websiteLabel: 'Facebook',
+      websiteHref: 'https://www.facebook.com/profile.php?id=61596748427409',
+      feeLabel: 'Miễn phí SV HUTECH',
+      feeTone: 'free',
+      accentTone: 'school',
+      isPlaceholder: false,
     },
     {
-      id: 'hotline',
-      category: 'Đường dây nóng / Kênh lắng nghe khẩn cấp',
-      name: '[Số hotline / Fanpage hỗ trợ chính thống]',
-      detail: '[Khung giờ trực hỗ trợ]',
-      contactLabel: '[Số hotline]',
-      note: 'Trong tình huống khẩn cấp, hãy liên hệ người thân tin cậy hoặc đến cơ sở y tế gần nhất.',
-      isPlaceholder: true,
+      id: 'tam-ly-lumos',
+      category: 'Trung tâm tâm lý bên ngoài',
+      name: 'Tâm lý Lumos',
+      address: '27A Nguyễn Văn Nguyễn, Phường Tân Định, TP. HCM',
+      phone: '083 900 0202',
+      phoneHref: 'tel:0839000202',
+      websiteLabel: 'Website',
+      websiteHref: 'https://tamlylumos.com/',
+      feeLabel: 'Có tính phí',
+      feeTone: 'paid',
+      accentTone: 'external',
+      isPlaceholder: false,
+    },
+    {
+      id: 'bvtt-tphcm',
+      category: 'Bệnh viện chuyên khoa',
+      name: 'Bệnh viện tâm thần TP. HCM',
+      address: '766 Võ Văn Kiệt, Chợ Quán, TP. HCM',
+      phone: '028 3923 4675',
+      phoneHref: 'tel:02839234675',
+      websiteLabel: 'Website',
+      websiteHref: 'https://bvtt-tphcm.org.vn/',
+      accentTone: 'medical',
+      isPlaceholder: false,
     },
   ] as SupportChannel[],
 };
