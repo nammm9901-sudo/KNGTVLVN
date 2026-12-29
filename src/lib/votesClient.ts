@@ -1,4 +1,4 @@
-import type { VoteChange, VotesApiResponse } from './voteSchema';
+import type { ResetVotesResponse, VoteChange, VotesApiResponse } from './voteSchema';
 
 const VOTES_ENDPOINT = '/api/votes';
 
@@ -31,5 +31,21 @@ export function sendVoteChanges(changes: VoteChange[]): void {
     });
   } catch {
     // Ignore network errors silently so UX stays smooth offline or on Vite dev.
+  }
+}
+
+export async function resetVoteStats(): Promise<ResetVotesResponse> {
+  try {
+    const response = await fetch(VOTES_ENDPOINT, {
+      method: 'DELETE',
+      cache: 'no-store',
+    });
+    return (await response.json()) as ResetVotesResponse;
+  } catch {
+    return {
+      ok: false,
+      configured: false,
+      error: 'Không dọn được dữ liệu bình chọn.',
+    };
   }
 }

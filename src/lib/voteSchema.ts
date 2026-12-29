@@ -29,6 +29,14 @@ export interface VotesApiResponse {
   error?: string;
 }
 
+export interface ResetVotesResponse {
+  ok: boolean;
+  configured?: boolean;
+  updatedAt?: string;
+  counts?: VoteCounts;
+  error?: string;
+}
+
 export const VOTE_CATEGORIES: VoteCategoryMeta[] = [
   {
     id: 'weather',

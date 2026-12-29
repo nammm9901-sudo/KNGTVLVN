@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import {
   AlertTriangle,
+  Check,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
@@ -11,8 +12,10 @@ import {
   Lock,
   MessageSquareText,
   RefreshCw,
+  RotateCcw,
   Trash2,
   Unlock,
+  X,
 } from 'lucide-react';
 import { buildHashHref } from '../lib/hashRoute';
 import { getTopicLabel, type AudienceQuestion } from '../lib/questionSchema';
@@ -24,8 +27,9 @@ import {
   buildVotesCsv,
   downloadTextFile,
 } from '../lib/sqlExport';
-import { fetchVoteStats } from '../lib/votesClient';
+import { fetchVoteStats, resetVoteStats } from '../lib/votesClient';
 import {
+  createEmptyVoteCounts,
   getVoteTotal,
   VOTE_CATEGORIES,
   type VoteCounts,
@@ -44,7 +48,11 @@ export function StatsPage() {
   const [questionFilter, setQuestionFilter] = useState<QuestionFilter>('all');
   const [questionPage, setQuestionPage] = useState(1);
   const [updatingId, setUpdatingId] = useState<string | null>(null);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [confirmResetVotes, setConfirmResetVotes] = useState(false);
+  const [resettingVotes, setResettingVotes] = useState(false);
+  const [resetVotesNotice, setResetVotesNotice] = useState<string | null>(null);
   const [blindBoxOpen, setBlindBoxOpenState] = useState(false);
   const [settingsConfigured, setSettingsConfigured] = useState(true);
   const [settingsError, setSettingsError] = useState<string | null>(null);
@@ -56,6 +64,9 @@ export function StatsPage() {
     setError(null);
     setQuestionsError(null);
     setSettingsError(null);
+    setConfirmDeleteId(null);
+    setConfirmResetVotes(false);
+    setResetVotesNotice(null);
 
     const [voteData, questionData, settingsData] = await Promise.all([
       fetchVoteStats(),
@@ -123,6 +134,7 @@ export function StatsPage() {
 
   async function handleToggleAnswered(question: AudienceQuestion) {
     const nextAnswered = !question.answered;
+    setConfirmDeleteId(null);
     setUpdatingId(question.id);
     setQuestionsError(null);
 
@@ -143,15 +155,13 @@ export function StatsPage() {
     );
   }
 
-  async function handleDeleteQuestion(question: AudienceQuestion) {
-    const confirmed = window.confirm('Bạn có chắc muốn xóa câu hỏi này không? Không thể hoàn tác.');
-    if (!confirmed) return;
-
+  async function handleConfirmDeleteQuestion(question: AudienceQuestion) {
     setDeletingId(question.id);
     setQuestionsError(null);
 
     const result = await deleteQuestion(question.id);
     setDeletingId(null);
+    setConfirmDeleteId(null);
 
     if (!result.ok) {
       setQuestionsError(result.error ?? 'Không xóa được câu hỏi.');
@@ -160,6 +170,37 @@ export function StatsPage() {
 
     setQuestions((prev) => (prev ? prev.filter((item) => item.id !== question.id) : prev));
   }
+
+  async function handleConfirmResetVotes() {
+    setResettingVotes(true);
+    setError(null);
+    setResetVotesNotice(null);
+
+    const result = await resetVoteStats();
+    setResettingVotes(false);
+    setConfirmResetVotes(false);
+
+    if (!result.ok) {
+      setError(result.error ?? 'Không dọn được dữ liệu lựa chọn.');
+      return;
+    }
+
+    setCounts(result.counts ?? createEmptyVoteCounts());
+    setUpdatedAt(result.updatedAt ?? new Date().toISOString());
+    setResetVotesNotice('Đã dọn toàn bộ dữ liệu lựa chọn — danh sách câu hỏi được giữ nguyên.');
+  }
+
+  useEffect(() => {
+    if (!confirmDeleteId && !confirmResetVotes) return;
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape') {
+        setConfirmDeleteId(null);
+        setConfirmResetVotes(false);
+      }
+    }
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [confirmDeleteId, confirmResetVotes]);
 
   function handleDownloadSql() {
     if (!counts) return;
@@ -379,6 +420,7 @@ export function StatsPage() {
                   onClick={() => {
                     setQuestionFilter(tab.id);
                     setQuestionPage(1);
+                    setConfirmDeleteId(null);
                   }}
                   aria-pressed={active}
                   className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors cursor-pointer ${
@@ -419,14 +461,17 @@ export function StatsPage() {
           <div className="space-y-2.5">
             {pagedQuestions.map((question) => {
               const busy = updatingId === question.id || deletingId === question.id;
+              const isConfirmingDelete = confirmDeleteId === question.id;
               const sentAt = new Date(question.createdAt).toLocaleString('vi-VN');
               return (
                 <article
                   key={question.id}
                   className={`rounded-2xl p-4 border space-y-2.5 transition-colors ${
-                    question.answered
-                      ? 'bg-[#e6f0ec]/45 border-[#6b9e8e]/30'
-                      : 'bg-[#faf7f2] border-[#2f3437]/10'
+                    isConfirmingDelete
+                      ? 'bg-[#fbeae7]/35 border-[#d97766]/55'
+                      : question.answered
+                        ? 'bg-[#e6f0ec]/45 border-[#6b9e8e]/30'
+                        : 'bg-[#faf7f2] border-[#2f3437]/10'
                   }`}
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
@@ -461,16 +506,48 @@ export function StatsPage() {
                         )}
                       </button>
 
-                      <button
-                        type="button"
-                        disabled={busy}
-                        onClick={() => void handleDeleteQuestion(question)}
-                        aria-label="Xóa câu hỏi"
-                        title="Xóa câu hỏi"
-                        className="w-7 h-7 shrink-0 rounded-full bg-white border border-[#2f3437]/15 text-[#5c6469] inline-flex items-center justify-center hover:bg-[#fbeae7] hover:border-[#d97766]/55 hover:text-[#8c2d23] transition-colors cursor-pointer disabled:opacity-60"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
-                      </button>
+                      {isConfirmingDelete ? (
+                        <div
+                          role="group"
+                          aria-label="Xác nhận xóa câu hỏi"
+                          className="blindbox-reveal inline-flex items-center gap-1 p-0.5 rounded-full bg-[#fbeae7] border border-[#d97766]/45"
+                        >
+                          <button
+                            type="button"
+                            disabled={busy}
+                            onClick={() => void handleConfirmDeleteQuestion(question)}
+                            aria-label="Xác nhận xóa câu hỏi"
+                            title="Xác nhận xóa"
+                            className="w-7 h-7 shrink-0 rounded-full bg-[#d97766] text-white inline-flex items-center justify-center hover:bg-[#c35f4f] transition-colors cursor-pointer disabled:opacity-60"
+                          >
+                            <Check className="w-3.5 h-3.5" aria-hidden="true" />
+                          </button>
+                          <button
+                            type="button"
+                            disabled={busy}
+                            onClick={() => setConfirmDeleteId(null)}
+                            aria-label="Hủy xóa câu hỏi"
+                            title="Hủy"
+                            className="w-7 h-7 shrink-0 rounded-full bg-white border border-[#2f3437]/15 text-[#5c6469] inline-flex items-center justify-center hover:bg-[#f2ece2] hover:text-[#2f3437] transition-colors cursor-pointer disabled:opacity-60"
+                          >
+                            <X className="w-3.5 h-3.5" aria-hidden="true" />
+                          </button>
+                        </div>
+                      ) : (
+                        <button
+                          type="button"
+                          disabled={busy}
+                          onClick={() => {
+                            setConfirmResetVotes(false);
+                            setConfirmDeleteId(question.id);
+                          }}
+                          aria-label="Xóa câu hỏi"
+                          title="Xóa câu hỏi"
+                          className="w-7 h-7 shrink-0 rounded-full bg-white border border-[#2f3437]/15 text-[#5c6469] inline-flex items-center justify-center hover:bg-[#fbeae7] hover:border-[#d97766]/55 hover:text-[#8c2d23] transition-colors cursor-pointer disabled:opacity-60"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+                        </button>
+                      )}
                     </div>
                   </div>
 
@@ -493,7 +570,10 @@ export function StatsPage() {
               <button
                 type="button"
                 disabled={currentPage <= 1}
-                onClick={() => setQuestionPage((prev) => Math.max(1, prev - 1))}
+                onClick={() => {
+                  setConfirmDeleteId(null);
+                  setQuestionPage((prev) => Math.max(1, prev - 1));
+                }}
                 aria-label="Trang trước"
                 className="px-2.5 min-h-8 rounded-full bg-white border border-[#2f3437]/15 text-[#2f3437] font-semibold inline-flex items-center gap-0.5 hover:bg-[#e6f0ec] disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer"
               >
@@ -508,7 +588,10 @@ export function StatsPage() {
               <button
                 type="button"
                 disabled={currentPage >= totalPages}
-                onClick={() => setQuestionPage((prev) => Math.min(totalPages, prev + 1))}
+                onClick={() => {
+                  setConfirmDeleteId(null);
+                  setQuestionPage((prev) => Math.min(totalPages, prev + 1));
+                }}
                 aria-label="Trang sau"
                 className="px-2.5 min-h-8 rounded-full bg-white border border-[#2f3437]/15 text-[#2f3437] font-semibold inline-flex items-center gap-0.5 hover:bg-[#e6f0ec] disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer"
               >
@@ -527,7 +610,7 @@ export function StatsPage() {
               <Database className="w-4 h-4 text-[#4f7f70]" />
               Xuất dữ liệu để lưu trên máy bằng SSMS hoặc Excel
             </div>
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
                 onClick={handleDownloadSql}
@@ -544,9 +627,64 @@ export function StatsPage() {
                 <Download className="w-4 h-4" />
                 Tải CSV (Excel)
               </button>
+
+              {confirmResetVotes ? (
+                <div
+                  role="group"
+                  aria-label="Xác nhận dọn dữ liệu lựa chọn"
+                  className="blindbox-reveal min-h-11 pl-3 pr-1.5 rounded-xl bg-[#fbeae7] border border-[#d97766]/50 inline-flex items-center gap-2 text-xs font-bold text-[#8c2d23]"
+                >
+                  <span>Dọn hết lượt chọn?</span>
+                  <button
+                    type="button"
+                    disabled={resettingVotes}
+                    onClick={() => void handleConfirmResetVotes()}
+                    aria-label="Xác nhận dọn dữ liệu lựa chọn"
+                    title="Xác nhận dọn dữ liệu"
+                    className="w-7 h-7 shrink-0 rounded-full bg-[#d97766] text-white inline-flex items-center justify-center hover:bg-[#c35f4f] transition-colors cursor-pointer disabled:opacity-60"
+                  >
+                    <Check className="w-3.5 h-3.5" aria-hidden="true" />
+                  </button>
+                  <button
+                    type="button"
+                    disabled={resettingVotes}
+                    onClick={() => setConfirmResetVotes(false)}
+                    aria-label="Hủy dọn dữ liệu lựa chọn"
+                    title="Hủy"
+                    className="w-7 h-7 shrink-0 rounded-full bg-white border border-[#2f3437]/15 text-[#5c6469] inline-flex items-center justify-center hover:bg-[#f2ece2] hover:text-[#2f3437] transition-colors cursor-pointer disabled:opacity-60"
+                  >
+                    <X className="w-3.5 h-3.5" aria-hidden="true" />
+                  </button>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  disabled={loading || resettingVotes}
+                  onClick={() => {
+                    setConfirmDeleteId(null);
+                    setResetVotesNotice(null);
+                    setConfirmResetVotes(true);
+                  }}
+                  className="min-h-11 px-4 rounded-xl bg-white border border-[#d97766]/45 text-[#8c2d23] text-xs font-bold inline-flex items-center gap-1.5 hover:bg-[#fbeae7] transition-colors disabled:opacity-50 cursor-pointer"
+                >
+                  <RotateCcw className="w-4 h-4" />
+                  Dọn dữ liệu lựa chọn
+                </button>
+              )}
             </div>
+            {resetVotesNotice && (
+              <p
+                role="status"
+                aria-live="polite"
+                className="rounded-xl bg-[#e6f0ec]/70 border border-[#6b9e8e]/30 px-3.5 py-2 text-xs font-medium text-[#285e42]"
+              >
+                {resetVotesNotice}
+              </p>
+            )}
             <p className="text-[11px] text-[#5c6469] leading-relaxed">
-              Mở file <code>.sql</code> trong <strong>SQL Server Management Studio (SSMS)</strong>,
+              Nút <strong>Dọn dữ liệu lựa chọn</strong> chỉ đặt lại toàn bộ số lượt bình chọn
+              (Thời tiết nội tâm &amp; Blind Box) về 0, giữ nguyên danh sách câu hỏi khán giả. Mở
+              file <code>.sql</code> trong <strong>SQL Server Management Studio (SSMS)</strong>,
               chọn database của bạn rồi bấm <strong>Execute (F5)</strong> để tạo bảng{' '}
               <code>dbo.StudyAndMindVotes</code> và nạp toàn bộ số lượt bình chọn.
             </p>

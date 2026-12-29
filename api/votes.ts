@@ -171,3 +171,40 @@ export async function POST(request: Request): Promise<Response> {
     return jsonNoStore({ ok: false, error: 'Không xử lý được yêu cầu.' }, 400);
   }
 }
+
+export async function DELETE(): Promise<Response> {
+  const creds = getUpstashCredentials();
+  if (!creds) {
+    return jsonNoStore(
+      {
+        ok: false,
+        configured: false,
+        error: 'Chưa kết nối Upstash Redis trong Vercel Storage.',
+      },
+      503,
+    );
+  }
+
+  try {
+    const [result] = await runUpstashPipeline(creds, [['DEL', HASH_KEY]]);
+    if (result?.error) {
+      throw new Error(result.error);
+    }
+
+    return jsonNoStore({
+      ok: true,
+      configured: true,
+      updatedAt: new Date().toISOString(),
+      counts: buildEmptyCounts(),
+    });
+  } catch {
+    return jsonNoStore(
+      {
+        ok: false,
+        configured: true,
+        error: 'Không dọn được dữ liệu bình chọn trên Upstash Redis.',
+      },
+      502,
+    );
+  }
+}
