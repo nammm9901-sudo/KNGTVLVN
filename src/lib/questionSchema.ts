@@ -41,6 +41,13 @@ export interface ToggleAnsweredResponse {
   error?: string;
 }
 
+export interface DeleteQuestionResponse {
+  ok: boolean;
+  configured?: boolean;
+  id?: string;
+  error?: string;
+}
+
 const TOPIC_ID_SET = new Set<string>(QUESTION_TOPICS.map((item) => item.id));
 const TOPIC_LABEL_MAP: Record<string, string> = Object.fromEntries(
   QUESTION_TOPICS.map((item) => [item.id, item.label]),

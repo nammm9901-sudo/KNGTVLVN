@@ -1,4 +1,5 @@
 import type {
+  DeleteQuestionResponse,
   QuestionsApiResponse,
   QuestionTopicId,
   SubmitQuestionResponse,
@@ -58,6 +59,23 @@ export async function setQuestionAnswered(
       ok: false,
       configured: false,
       error: 'Không cập nhật được trạng thái câu hỏi.',
+    };
+  }
+}
+
+export async function deleteQuestion(id: string): Promise<DeleteQuestionResponse> {
+  try {
+    const response = await fetch(QUESTIONS_ENDPOINT, {
+      method: 'DELETE',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id }),
+    });
+    return (await response.json()) as DeleteQuestionResponse;
+  } catch {
+    return {
+      ok: false,
+      configured: false,
+      error: 'Không xóa được câu hỏi.',
     };
   }
 }

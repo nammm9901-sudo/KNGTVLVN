@@ -238,3 +238,65 @@ export async function PATCH(request: Request): Promise<Response> {
     return jsonNoStore({ ok: false, error: 'Không cập nhật được trạng thái câu hỏi.' }, 500);
   }
 }
+
+export async function DELETE(request: Request): Promise<Response> {
+  const creds = getUpstashCredentials();
+  if (!creds) {
+    return jsonNoStore(
+      {
+        ok: false,
+        configured: false,
+        error: 'Chưa kết nối Upstash Redis trong Vercel Storage.',
+      },
+      503,
+    );
+  }
+
+  try {
+    const payload = (await request.json()) as { id?: unknown };
+    const id = typeof payload?.id === 'string' ? payload.id : '';
+    if (!QUESTION_ID_REGEX.test(id)) {
+      return jsonNoStore({ ok: false, error: 'Mã câu hỏi không hợp lệ.' }, 400);
+    }
+
+    const [listItem] = await runUpstashPipeline(creds, [['LRANGE', QUESTIONS_LIST_KEY, 0, -1]]);
+    if (listItem?.error) {
+      throw new Error(listItem.error);
+    }
+
+    const matches: string[] = [];
+    if (Array.isArray(listItem?.result)) {
+      for (const rawEntry of listItem.result) {
+        const raw = String(rawEntry);
+        try {
+          const parsed = JSON.parse(raw) as Partial<StoredQuestion>;
+          if (parsed.id === id) {
+            matches.push(raw);
+          }
+        } catch {
+          // Skip malformed entries safely.
+        }
+      }
+    }
+
+    if (matches.length === 0) {
+      return jsonNoStore(
+        { ok: false, configured: true, error: 'Không tìm thấy câu hỏi để xóa.' },
+        404,
+      );
+    }
+
+    const commands: (string | number)[][] = [
+      ...matches.map((raw) => ['LREM', QUESTIONS_LIST_KEY, 0, raw] as (string | number)[]),
+      ['SREM', ANSWERED_SET_KEY, id],
+    ];
+    const results = await runUpstashPipeline(creds, commands);
+    if (results.some((item) => item?.error)) {
+      throw new Error('Failed to delete question');
+    }
+
+    return jsonNoStore({ ok: true, configured: true, id });
+  } catch {
+    return jsonNoStore({ ok: false, error: 'Không xóa được câu hỏi lúc này.' }, 500);
+  }
+}

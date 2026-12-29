@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import {
   AlertTriangle,
   CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
   Circle,
   Database,
   Download,
@@ -9,11 +11,12 @@ import {
   Lock,
   MessageSquareText,
   RefreshCw,
+  Trash2,
   Unlock,
 } from 'lucide-react';
 import { buildHashHref } from '../lib/hashRoute';
 import { getTopicLabel, type AudienceQuestion } from '../lib/questionSchema';
-import { fetchQuestions, setQuestionAnswered } from '../lib/questionsClient';
+import { deleteQuestion, fetchQuestions, setQuestionAnswered } from '../lib/questionsClient';
 import { fetchSettings, setBlindBoxOpen } from '../lib/settingsClient';
 import {
   buildQuestionsCsv,
@@ -29,6 +32,7 @@ import {
 } from '../lib/voteSchema';
 
 type QuestionFilter = 'all' | 'pending' | 'answered';
+const QUESTIONS_PER_PAGE = 10;
 
 export function StatsPage() {
   const [loading, setLoading] = useState(true);
@@ -38,7 +42,9 @@ export function StatsPage() {
   const [questions, setQuestions] = useState<AudienceQuestion[] | null>(null);
   const [questionsError, setQuestionsError] = useState<string | null>(null);
   const [questionFilter, setQuestionFilter] = useState<QuestionFilter>('all');
+  const [questionPage, setQuestionPage] = useState(1);
   const [updatingId, setUpdatingId] = useState<string | null>(null);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
   const [blindBoxOpen, setBlindBoxOpenState] = useState(false);
   const [settingsConfigured, setSettingsConfigured] = useState(true);
   const [settingsError, setSettingsError] = useState<string | null>(null);
@@ -137,6 +143,24 @@ export function StatsPage() {
     );
   }
 
+  async function handleDeleteQuestion(question: AudienceQuestion) {
+    const confirmed = window.confirm('Bạn có chắc muốn xóa câu hỏi này không? Không thể hoàn tác.');
+    if (!confirmed) return;
+
+    setDeletingId(question.id);
+    setQuestionsError(null);
+
+    const result = await deleteQuestion(question.id);
+    setDeletingId(null);
+
+    if (!result.ok) {
+      setQuestionsError(result.error ?? 'Không xóa được câu hỏi.');
+      return;
+    }
+
+    setQuestions((prev) => (prev ? prev.filter((item) => item.id !== question.id) : prev));
+  }
+
   function handleDownloadSql() {
     if (!counts) return;
     const stamp = updatedAt || new Date().toISOString();
@@ -182,6 +206,10 @@ export function StatsPage() {
     if (questionFilter === 'answered') return q.answered;
     return true;
   });
+  const totalPages = Math.max(1, Math.ceil(filteredQuestions.length / QUESTIONS_PER_PAGE));
+  const currentPage = Math.min(questionPage, totalPages);
+  const pageStart = (currentPage - 1) * QUESTIONS_PER_PAGE;
+  const pagedQuestions = filteredQuestions.slice(pageStart, pageStart + QUESTIONS_PER_PAGE);
 
   return (
     <div className="section-enter space-y-5">
@@ -348,7 +376,10 @@ export function StatsPage() {
                 <button
                   key={tab.id}
                   type="button"
-                  onClick={() => setQuestionFilter(tab.id)}
+                  onClick={() => {
+                    setQuestionFilter(tab.id);
+                    setQuestionPage(1);
+                  }}
                   aria-pressed={active}
                   className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors cursor-pointer ${
                     active
@@ -384,10 +415,10 @@ export function StatsPage() {
           </p>
         )}
 
-        {questions && filteredQuestions.length > 0 && (
+        {questions && pagedQuestions.length > 0 && (
           <div className="space-y-2.5">
-            {filteredQuestions.map((question) => {
-              const busy = updatingId === question.id;
+            {pagedQuestions.map((question) => {
+              const busy = updatingId === question.id || deletingId === question.id;
               const sentAt = new Date(question.createdAt).toLocaleString('vi-VN');
               return (
                 <article
@@ -406,28 +437,41 @@ export function StatsPage() {
                       <span className="text-[#5c6469]">{sentAt}</span>
                     </div>
 
-                    <button
-                      type="button"
-                      disabled={busy}
-                      onClick={() => void handleToggleAnswered(question)}
-                      className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full font-bold transition-colors cursor-pointer disabled:opacity-60 ${
-                        question.answered
-                          ? 'bg-[#6b9e8e] text-white hover:bg-[#4f7f70]'
-                          : 'bg-white border border-[#2f3437]/15 text-[#2f3437] hover:bg-[#e6f0ec]'
-                      }`}
-                    >
-                      {question.answered ? (
-                        <>
-                          <CheckCircle2 className="w-3.5 h-3.5" />
-                          Đã giải đáp
-                        </>
-                      ) : (
-                        <>
-                          <Circle className="w-3.5 h-3.5" />
-                          Đánh dấu đã trả lời
-                        </>
-                      )}
-                    </button>
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() => void handleToggleAnswered(question)}
+                        className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full font-bold transition-colors cursor-pointer disabled:opacity-60 ${
+                          question.answered
+                            ? 'bg-[#6b9e8e] text-white hover:bg-[#4f7f70]'
+                            : 'bg-white border border-[#2f3437]/15 text-[#2f3437] hover:bg-[#e6f0ec]'
+                        }`}
+                      >
+                        {question.answered ? (
+                          <>
+                            <CheckCircle2 className="w-3.5 h-3.5" />
+                            Đã giải đáp
+                          </>
+                        ) : (
+                          <>
+                            <Circle className="w-3.5 h-3.5" />
+                            Đánh dấu đã trả lời
+                          </>
+                        )}
+                      </button>
+
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() => void handleDeleteQuestion(question)}
+                        aria-label="Xóa câu hỏi"
+                        title="Xóa câu hỏi"
+                        className="w-7 h-7 shrink-0 rounded-full bg-white border border-[#2f3437]/15 text-[#5c6469] inline-flex items-center justify-center hover:bg-[#fbeae7] hover:border-[#d97766]/55 hover:text-[#8c2d23] transition-colors cursor-pointer disabled:opacity-60"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+                      </button>
+                    </div>
                   </div>
 
                   <p className="text-sm leading-relaxed text-[#2f3437] whitespace-pre-wrap break-words">
@@ -436,6 +480,42 @@ export function StatsPage() {
                 </article>
               );
             })}
+          </div>
+        )}
+
+        {questions && totalPages > 1 && (
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs">
+            <span className="text-[#5c6469] tabular-nums">
+              Hiển thị {pageStart + 1}–{pageStart + pagedQuestions.length} / {filteredQuestions.length} câu
+            </span>
+
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                disabled={currentPage <= 1}
+                onClick={() => setQuestionPage((prev) => Math.max(1, prev - 1))}
+                aria-label="Trang trước"
+                className="px-2.5 min-h-8 rounded-full bg-white border border-[#2f3437]/15 text-[#2f3437] font-semibold inline-flex items-center gap-0.5 hover:bg-[#e6f0ec] disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer"
+              >
+                <ChevronLeft className="w-3.5 h-3.5" aria-hidden="true" />
+                Trước
+              </button>
+
+              <span className="px-2 font-bold text-[#2f3437] tabular-nums whitespace-nowrap">
+                {currentPage}/{totalPages}
+              </span>
+
+              <button
+                type="button"
+                disabled={currentPage >= totalPages}
+                onClick={() => setQuestionPage((prev) => Math.min(totalPages, prev + 1))}
+                aria-label="Trang sau"
+                className="px-2.5 min-h-8 rounded-full bg-white border border-[#2f3437]/15 text-[#2f3437] font-semibold inline-flex items-center gap-0.5 hover:bg-[#e6f0ec] disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer"
+              >
+                Sau
+                <ChevronRight className="w-3.5 h-3.5" aria-hidden="true" />
+              </button>
+            </div>
           </div>
         )}
       </section>
