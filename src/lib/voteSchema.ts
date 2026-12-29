@@ -1,14 +1,6 @@
-import {
-  BLIND_BOX_CARDS,
-  PRESSURE_STONES,
-  WEATHER_OPTIONS,
-} from '../data/workshopContent';
+import { BLIND_BOX_CARDS, WEATHER_OPTIONS } from '../data/workshopContent';
 
-export type VoteCategory =
-  | 'weather'
-  | 'stones'
-  | 'dropped_stone'
-  | 'blindbox';
+export type VoteCategory = 'weather' | 'blindbox';
 
 export interface VoteOptionMeta {
   key: string;
@@ -43,18 +35,6 @@ export const VOTE_CATEGORIES: VoteCategoryMeta[] = [
     title: 'Thời tiết nội tâm',
     description: 'Check-in đầu hành trình (chọn 1)',
     options: WEATHER_OPTIONS.map((w) => ({ key: w.id, label: `${w.label} (${w.battery})` })),
-  },
-  {
-    id: 'stones',
-    title: 'Cục đá áp lực đang gánh',
-    description: 'Chọn nhiều đáp án ở Balo áp lực',
-    options: PRESSURE_STONES.map((s) => ({ key: s.id, label: s.label })),
-  },
-  {
-    id: 'dropped_stone',
-    title: 'Thứ muốn đặt xuống tối nay',
-    description: 'Lựa chọn ưu tiên giảm tải (chọn 1)',
-    options: PRESSURE_STONES.map((s) => ({ key: s.id, label: s.label })),
   },
   {
     id: 'blindbox',

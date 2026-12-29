@@ -5,12 +5,16 @@ import {
   Circle,
   Database,
   Download,
+  Gift,
+  Lock,
   MessageSquareText,
   RefreshCw,
+  Unlock,
 } from 'lucide-react';
 import { buildHashHref } from '../lib/hashRoute';
 import { getTopicLabel, type AudienceQuestion } from '../lib/questionSchema';
 import { fetchQuestions, setQuestionAnswered } from '../lib/questionsClient';
+import { fetchSettings, setBlindBoxOpen } from '../lib/settingsClient';
 import {
   buildQuestionsCsv,
   buildSsmsSqlScript,
@@ -35,17 +39,34 @@ export function StatsPage() {
   const [questionsError, setQuestionsError] = useState<string | null>(null);
   const [questionFilter, setQuestionFilter] = useState<QuestionFilter>('all');
   const [updatingId, setUpdatingId] = useState<string | null>(null);
+  const [blindBoxOpen, setBlindBoxOpenState] = useState(false);
+  const [settingsConfigured, setSettingsConfigured] = useState(true);
+  const [settingsError, setSettingsError] = useState<string | null>(null);
+  const [togglingBlindBox, setTogglingBlindBox] = useState(false);
   const [updatedAt, setUpdatedAt] = useState<string>('');
 
   async function loadStats() {
     setLoading(true);
     setError(null);
     setQuestionsError(null);
+    setSettingsError(null);
 
-    const [voteData, questionData] = await Promise.all([fetchVoteStats(), fetchQuestions()]);
+    const [voteData, questionData, settingsData] = await Promise.all([
+      fetchVoteStats(),
+      fetchQuestions(),
+      fetchSettings(),
+    ]);
 
-    const isConfigured = voteData.configured || questionData.configured;
+    const isConfigured =
+      voteData.configured || questionData.configured || settingsData.configured;
     setConfigured(isConfigured);
+    setSettingsConfigured(settingsData.configured);
+
+    if (!settingsData.error) {
+      setBlindBoxOpenState(settingsData.blindBoxOpen);
+    } else if (settingsData.configured) {
+      setSettingsError(settingsData.error);
+    }
 
     if (voteData.counts) {
       setCounts(voteData.counts);
@@ -61,11 +82,33 @@ export function StatsPage() {
       setQuestionsError(questionData.error ?? 'Chưa tải được danh sách câu hỏi.');
     }
 
-    if (voteData.counts || questionData.questions) {
-      setUpdatedAt(voteData.updatedAt ?? questionData.updatedAt ?? new Date().toISOString());
+    if (voteData.counts || questionData.questions || settingsData.configured) {
+      setUpdatedAt(
+        voteData.updatedAt ??
+          questionData.updatedAt ??
+          settingsData.updatedAt ??
+          new Date().toISOString(),
+      );
     }
 
     setLoading(false);
+  }
+
+  async function handleToggleBlindBox() {
+    const nextOpen = !blindBoxOpen;
+    setTogglingBlindBox(true);
+    setSettingsError(null);
+
+    const result = await setBlindBoxOpen(nextOpen);
+    setTogglingBlindBox(false);
+
+    if (!result.ok) {
+      setSettingsError(result.error ?? 'Không cập nhật được trạng thái Blind Box.');
+      return;
+    }
+
+    setBlindBoxOpenState(nextOpen);
+    setUpdatedAt(result.updatedAt ?? new Date().toISOString());
   }
 
   useEffect(() => {
@@ -189,6 +232,79 @@ export function StatsPage() {
           {error}
         </div>
       )}
+
+      <section className="soft-card p-5 space-y-3 border-2 border-[#6b9e8e]/30">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="space-y-1">
+            <h2 className="text-base font-extrabold text-[#2f3437] flex items-center gap-2">
+              <Gift className="w-4.5 h-4.5 text-[#4f7f70]" />
+              Điều khiển Blind Box
+            </h2>
+            <p className="text-xs leading-relaxed text-[#5c6469]">
+              Mặc định đóng. Khi bật mở, người dùng tải lại trang <code>#/blindbox</code> (hoặc bấm
+              Kiểm tra lại) để mở khóa hộp quà.
+            </p>
+          </div>
+          <span
+            className={`soft-pill inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full whitespace-nowrap ring-1 ring-inset ${
+              blindBoxOpen
+                ? 'bg-[#e6f0ec] text-[#285e42] ring-[#6b9e8e]/30'
+                : 'bg-[#fdf4df] text-[#7c5811] ring-[#f4c97a]/80'
+            }`}
+          >
+            {blindBoxOpen ? (
+              <>
+                <Unlock className="w-3.5 h-3.5" aria-hidden="true" />
+                Đang mở
+              </>
+            ) : (
+              <>
+                <Lock className="w-3.5 h-3.5" aria-hidden="true" />
+                Đang đóng
+              </>
+            )}
+          </span>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            disabled={loading || togglingBlindBox || !settingsConfigured}
+            aria-pressed={blindBoxOpen}
+            onClick={() => void handleToggleBlindBox()}
+            className={`btn-tactile min-h-11 px-4 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 disabled:opacity-50 cursor-pointer ${
+              blindBoxOpen
+                ? 'bg-white border border-[#d97766]/55 text-[#8c2d23] hover:bg-[#fbeae7]'
+                : 'btn-primary-sage text-white'
+            }`}
+          >
+            {blindBoxOpen ? (
+              <>
+                <Lock className="w-4 h-4" aria-hidden="true" />
+                {togglingBlindBox ? 'Đang đóng...' : 'Đóng Blind Box'}
+              </>
+            ) : (
+              <>
+                <Unlock className="w-4 h-4" aria-hidden="true" />
+                {togglingBlindBox ? 'Đang mở...' : 'Mở Blind Box cho mọi người'}
+              </>
+            )}
+          </button>
+
+          <a
+            href={buildHashHref('/blindbox')}
+            className="text-xs font-bold text-[#4f7f70] hover:underline whitespace-nowrap px-2"
+          >
+            Xem trang Blind Box →
+          </a>
+        </div>
+
+        {configured && settingsError && (
+          <div className="rounded-xl bg-[#fbeae7] border border-[#d97766]/60 px-3.5 py-2.5 text-xs text-[#8c2d23]">
+            {settingsError}
+          </div>
+        )}
+      </section>
 
       <section id="questions" className="soft-card p-5 space-y-4 scroll-mt-20">
         <div className="flex flex-wrap items-start justify-between gap-2">

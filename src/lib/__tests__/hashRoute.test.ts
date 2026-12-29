@@ -10,6 +10,8 @@ describe('hashRoute parser', () => {
   });
 
   it('parses valid routes with trailing slashes or anchors', () => {
+    expect(parseHashRoute('#/backpack')).toEqual({ path: '/', anchor: null });
+    expect(parseHashRoute('#/promise')).toEqual({ path: '/', anchor: null });
     expect(parseHashRoute('#/blindbox')).toEqual({ path: '/blindbox', anchor: null });
     expect(parseHashRoute('#/questions/')).toEqual({ path: '/questions', anchor: null });
     expect(parseHashRoute('#/dass-21/')).toEqual({ path: '/', anchor: null });

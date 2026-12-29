@@ -24,7 +24,7 @@ export const SITE_CONFIG = {
     'Áp lực học tập không có nghĩa là bạn "yếu kém" hay "lười biếng". Nó là tín hiệu cho thấy cán cân giữa yêu cầu và nguồn lực đang bị lệch — và hoàn toàn có thể điều chỉnh được.',
   courseLabel: 'Talkshow Online · Môn Kỹ năng giao tiếp',
   actionPillars:
-    'Check-in cảm xúc · Phân tích áp lực · 3 tầng biện pháp · 10 thông điệp yêu thương',
+    'Check-in cảm xúc · Hỏi đáp ẩn danh · 10 thông điệp yêu thương',
   disclaimerShort:
     'Nội dung thuộc Talkshow Online: Áp lực học tập & Biện pháp đối đầu, không thay thế chẩn đoán hay điều trị y khoa.',
   /**

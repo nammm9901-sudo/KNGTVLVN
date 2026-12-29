@@ -1,7 +1,9 @@
-import { Download, Lock, Sparkles } from 'lucide-react';
+import { useCallback, useEffect, useState } from 'react';
+import { Download, Lock, RefreshCw, Sparkles } from 'lucide-react';
 import { StepActions } from '../components/AppShell';
 import { BLIND_BOX_CARDS, type BlindBoxCard } from '../data/workshopContent';
 import { exportBlindBoxCardPng } from '../lib/cardExport';
+import { fetchSettings } from '../lib/settingsClient';
 
 interface BlindBoxPageProps {
   openedCardIds: number[];
@@ -29,15 +31,52 @@ export function BlindBoxPage({ openedCardIds, openedBoxNumber, onOpenCard }: Bli
   const activeCard: BlindBoxCard | null =
     BLIND_BOX_CARDS.find((card) => card.id === openedCardId) ?? null;
 
-  function openBox(boxNumber: number) {
+  const [blindBoxOpen, setBlindBoxOpen] = useState(false);
+  const [statusChecked, setStatusChecked] = useState(false);
+  const [checkingStatus, setCheckingStatus] = useState(false);
+  const [statusConfigured, setStatusConfigured] = useState(true);
+
+  const checkStatus = useCallback(async (signal?: AbortSignal) => {
+    setCheckingStatus(true);
+    try {
+      const result = await fetchSettings(signal);
+      if (signal?.aborted) return;
+      setStatusConfigured(result.configured);
+      setStatusChecked(true);
+      if (!result.configured) {
+        setBlindBoxOpen(false);
+      } else if (!result.error) {
+        setBlindBoxOpen(result.blindBoxOpen);
+      }
+    } catch {
+      // Ignore aborted requests on unmount.
+    } finally {
+      if (!signal?.aborted) {
+        setCheckingStatus(false);
+      }
+    }
+  }, []);
+
+  useEffect(() => {
     if (hasOpened) return;
+    const controller = new AbortController();
+    void checkStatus(controller.signal);
+    return () => {
+      controller.abort();
+    };
+  }, [hasOpened, checkStatus]);
+
+  const isLockedByHost = !hasOpened && !blindBoxOpen;
+
+  function openBox(boxNumber: number) {
+    if (hasOpened || !blindBoxOpen) return;
     // Random quote from all messages regardless of which box number was tapped.
     const randomCard = pickRandomItem(BLIND_BOX_CARDS);
     onOpenCard(boxNumber, randomCard.id);
   }
 
   function handleRandomOpen() {
-    if (hasOpened) return;
+    if (hasOpened || !blindBoxOpen) return;
     openBox(pickRandomItem(BOX_NUMBERS));
   }
 
@@ -48,16 +87,64 @@ export function BlindBoxPage({ openedCardIds, openedBoxNumber, onOpenCard }: Bli
           Thông Điệp Yêu Thương Nhỏ
         </p>
         <h1 className="text-2xl font-extrabold tracking-[-0.02em] text-[#2f3437]">
-          {hasOpened ? 'Thông điệp dành riêng cho bạn' : 'Chọn 1 túi mù dành cho bạn'}
+          {hasOpened
+            ? 'Thông điệp dành riêng cho bạn'
+            : isLockedByHost
+              ? 'Blind Box đang chờ mở'
+              : 'Chọn 1 túi mù dành cho bạn'}
         </h1>
         <p className="text-sm text-[#5c6469]">
           {hasOpened
             ? 'Mỗi bạn chỉ được mở 1 túi mù thôi nhé.'
-            : `${TOTAL_BOXES} thông điệp được xáo ngẫu nhiên trong ${TOTAL_BOXES} hộp — bạn chỉ mở duy nhất 1 hộp.`}
+            : isLockedByHost
+              ? 'Khi nhóm thuyết trình bật mở ở phần cuối, hãy tải lại trang để mở hộp quà.'
+              : `${TOTAL_BOXES} thông điệp được xáo ngẫu nhiên trong ${TOTAL_BOXES} hộp — bạn chỉ mở duy nhất 1 hộp.`}
         </p>
       </div>
 
-      {!hasOpened && (
+      {isLockedByHost && (
+        <section
+          role="status"
+          aria-live="polite"
+          className="soft-card p-4 border-2 border-[#f4c97a]/80 bg-[#fdf4df]/75 flex items-start gap-3 text-left"
+        >
+          <span className="w-10 h-10 shrink-0 rounded-xl bg-white/85 ring-1 ring-inset ring-[#f4c97a]/70 text-[#9b6e19] flex items-center justify-center">
+            <Lock className="w-4.5 h-4.5" aria-hidden="true" />
+          </span>
+          <div className="space-y-2 flex-1 min-w-0">
+            <div className="space-y-1">
+              <p className="text-sm font-extrabold text-[#7c5811]">
+                {!statusChecked
+                  ? 'Đang kiểm tra trạng thái mở Blind Box...'
+                  : !statusConfigured
+                    ? 'Chưa kết nối máy chủ trạng thái Blind Box'
+                    : 'Chờ ban tổ chức mở Blind Box'}
+              </p>
+              <p className="text-xs leading-relaxed text-[#7c5811]/90">
+                {!statusConfigured
+                  ? 'Trạng thái mở chỉ hoạt động khi đã kết nối Upstash Redis trên Vercel.'
+                  : 'Khi nhóm thông báo đã mở ở phần cuối, bạn tải lại trang hoặc bấm nút bên dưới nhé.'}
+              </p>
+            </div>
+            {statusConfigured && (
+              <button
+                type="button"
+                disabled={checkingStatus}
+                onClick={() => void checkStatus()}
+                className="btn-tactile px-3 min-h-9 rounded-xl bg-white border border-[#f4c97a] text-xs font-bold text-[#7c5811] inline-flex items-center gap-1.5 hover:bg-[#fae7be]/60 disabled:opacity-60 cursor-pointer"
+              >
+                <RefreshCw
+                  className={`w-3.5 h-3.5 ${checkingStatus ? 'animate-spin' : ''}`}
+                  aria-hidden="true"
+                />
+                {checkingStatus ? 'Đang kiểm tra...' : 'Kiểm tra lại'}
+              </button>
+            )}
+          </div>
+        </section>
+      )}
+
+      {!hasOpened && !isLockedByHost && (
         <button
           type="button"
           onClick={handleRandomOpen}
@@ -72,7 +159,7 @@ export function BlindBoxPage({ openedCardIds, openedBoxNumber, onOpenCard }: Bli
         {BOX_NUMBERS.map((boxNum) => {
           const boxCode = String(boxNum).padStart(2, '0');
           const isOpened = resolvedBoxNumber === boxNum;
-          const isLocked = hasOpened && !isOpened;
+          const isLocked = (hasOpened && !isOpened) || isLockedByHost;
           return (
             <button
               key={boxNum}
@@ -82,9 +169,11 @@ export function BlindBoxPage({ openedCardIds, openedBoxNumber, onOpenCard }: Bli
               aria-label={
                 isOpened
                   ? `Hộp đã mở số ${boxCode}`
-                  : isLocked
-                    ? `Hộp số ${boxCode} đã khóa`
-                    : `Mở hộp bí mật số ${boxCode}`
+                  : isLockedByHost
+                    ? `Hộp số ${boxCode} đang chờ mở`
+                    : isLocked
+                      ? `Hộp số ${boxCode} đã khóa`
+                      : `Mở hộp bí mật số ${boxCode}`
               }
               className={`btn-tactile aspect-square rounded-2xl border-2 flex flex-col items-center justify-center ${
                 isOpened
@@ -138,7 +227,7 @@ export function BlindBoxPage({ openedCardIds, openedBoxNumber, onOpenCard }: Bli
         </article>
       )}
 
-      <StepActions prevPath="/backpack" nextPath="/promise" nextLabel="Tiếp: Lời hứa nhỏ →" />
+      <StepActions prevPath="/questions" nextPath="/" nextLabel="Về trang chủ" />
     </div>
   );
 }

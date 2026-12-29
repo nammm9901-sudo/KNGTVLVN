@@ -73,7 +73,7 @@ export function CheckInPage({ weather, onSelectWeather }: CheckInPageProps) {
         </p>
       )}
 
-      <StepActions prevPath="/" nextPath="/backpack" nextLabel="Tiếp: Balo áp lực →" />
+      <StepActions prevPath="/" nextPath="/questions" nextLabel="Tiếp: Đặt câu hỏi →" />
     </div>
   );
 }

@@ -4,8 +4,6 @@ const MAX_CHANGES_PER_REQUEST = 10;
 // Strict server-side allowlist mirrors src/lib/voteSchema.ts.
 const ALLOWLIST: Record<string, string[]> = {
   weather: ['sunny', 'cloudy', 'rainy', 'storm'],
-  stones: ['grades', 'deadline', 'family', 'finance', 'peer', 'relationship', 'future'],
-  dropped_stone: ['grades', 'deadline', 'family', 'finance', 'peer', 'relationship', 'future'],
   blindbox: [
     'card_01',
     'card_02',

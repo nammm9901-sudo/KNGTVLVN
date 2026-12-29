@@ -58,22 +58,6 @@ export const WEATHER_OPTIONS: WeatherOption[] = [
   },
 ];
 
-export interface PressureStone {
-  id: string;
-  emoji: string;
-  label: string;
-}
-
-export const PRESSURE_STONES: PressureStone[] = [
-  { id: 'grades', emoji: '📚', label: 'Áp lực điểm số, thi cử' },
-  { id: 'deadline', emoji: '⏰', label: 'Deadline và quản lý thời gian' },
-  { id: 'family', emoji: '🏠', label: 'Kỳ vọng từ gia đình' },
-  { id: 'finance', emoji: '💰', label: 'Tài chính, làm thêm' },
-  { id: 'peer', emoji: '👀', label: 'So sánh bản thân với bạn bè (peer pressure)' },
-  { id: 'relationship', emoji: '💔', label: 'Chuyện tình cảm & các mối quan hệ' },
-  { id: 'future', emoji: '🔮', label: 'Mông lung về tương lai, nghề nghiệp' },
-];
-
 export const HELP_SEEKING_LINES = [
   '"Dạo này mình hơi ngộp thật sự. Cậu không cần khuyên gì đâu, ngồi nghe mình xả tầm 5 phút thôi được không?"',
   '"Tuần này mình đuối quá nên xin phép trả lời tin nhắn chậm một chút nhé."',
@@ -184,18 +168,6 @@ export const BLIND_BOX_CARDS: BlindBoxCard[] = [
     accent: '#E3B055',
   },
 ];
-
-export const PROMISE_SUGGESTIONS = [
-  'ngủ sớm hơn 30 phút',
-  'nằm nghỉ 15 phút không cầm điện thoại',
-  'tạm ngừng so sánh điểm số',
-  'nhắn tin tâm sự với một người tin cậy',
-  'chia nhỏ 1 deadline khó nhằn',
-  'đặt lịch ghé phòng tham vấn khi cần',
-];
-
-export const CLOSING_MESSAGE =
-  'Trước khi là một sinh viên giỏi, bạn là một con người xứng đáng được lắng nghe, nghỉ ngơi và chăm sóc — ngay cả khi chưa đạt được bất kỳ thành tích nào. Cảm ơn bạn đã cho chính mình một khoảng lắng lại hôm nay!';
 
 export const WHEN_TO_SEEK_HELP = [
   'Khi cảm giác kiệt sức, mất ngủ, lo âu hoặc chán nản kéo dài trên 2 tuần và làm cản trở sinh hoạt/việc học hàng ngày.',

@@ -5,9 +5,8 @@ import { buildHashHref, type RoutePath } from '../lib/hashRoute';
 
 export const JOURNEY_STEPS: { path: RoutePath; label: string }[] = [
   { path: '/check-in', label: 'Thời tiết' },
-  { path: '/backpack', label: 'Balo áp lực' },
+  { path: '/questions', label: 'Đặt câu hỏi' },
   { path: '/blindbox', label: 'Blind Box' },
-  { path: '/promise', label: 'Lời hứa nhỏ' },
 ];
 
 interface AppShellProps {

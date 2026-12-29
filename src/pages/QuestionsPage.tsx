@@ -166,7 +166,7 @@ export function QuestionsPage() {
         </div>
       </div>
 
-      <StepActions prevPath="/" nextPath="/handbook" nextLabel="Xem cẩm nang →" />
+      <StepActions prevPath="/check-in" nextPath="/blindbox" nextLabel="Tiếp: Mở Blind Box →" />
     </div>
   );
 }

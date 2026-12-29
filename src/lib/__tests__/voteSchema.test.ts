@@ -11,8 +11,6 @@ describe('voteSchema allowlist', () => {
   it('accepts all defined workshop interaction keys', () => {
     expect(isValidVoteOption('weather', 'sunny')).toBe(true);
     expect(isValidVoteOption('weather', 'storm')).toBe(true);
-    expect(isValidVoteOption('stones', 'deadline')).toBe(true);
-    expect(isValidVoteOption('dropped_stone', 'grades')).toBe(true);
     expect(isValidVoteOption('blindbox', 'card_08')).toBe(true);
     expect(isValidVoteOption('blindbox', 'card_09')).toBe(true);
     expect(isValidVoteOption('blindbox', 'card_10')).toBe(true);
@@ -36,7 +34,9 @@ describe('voteSchema allowlist', () => {
     expect(blindboxCat?.description).toContain('10');
   });
 
-  it('rejects unknown categories, removed quiz/reactions, and any DASS-21 key', () => {
+  it('rejects unknown categories, removed backpack/quiz/reactions, and any DASS-21 key', () => {
+    expect(isValidVoteOption('stones', 'deadline')).toBe(false);
+    expect(isValidVoteOption('dropped_stone', 'grades')).toBe(false);
     expect(isValidVoteOption('dass21', 'score')).toBe(false);
     expect(isValidVoteOption('dass-21', 'q1')).toBe(false);
     expect(isValidVoteOption('quiz', 'D')).toBe(false);
@@ -48,12 +48,7 @@ describe('voteSchema allowlist', () => {
 
   it('initializes every category option to 0 and computes totals accurately', () => {
     const counts = createEmptyVoteCounts();
-    expect(VOTE_CATEGORIES.map((c) => c.id)).toEqual([
-      'weather',
-      'stones',
-      'dropped_stone',
-      'blindbox',
-    ]);
+    expect(VOTE_CATEGORIES.map((c) => c.id)).toEqual(['weather', 'blindbox']);
     expect(getVoteTotal(counts, 'weather')).toBe(0);
     counts.weather.rainy = 4;
     counts.weather.storm = 2;

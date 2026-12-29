@@ -29,9 +29,10 @@ describe('sqlExport for SSMS & CSV', () => {
     const csv = buildVotesCsv(counts, '2026-12-27T10:00:00.000Z');
     expect(csv.startsWith('\uFEFF')).toBe(true);
     expect(csv).toContain('snapshot_at,category,option_key,option_label,vote_count');
-    expect(csv).toContain('weather,cloudy');
-    expect(csv).toContain('"Áp lực điểm số, thi cử"');
-    expect(csv).toContain(',7');
+    expect(csv).toContain('weather,cloudy,Nhiều mây (50–70%),7');
+    expect(csv).toContain('blindbox,card_01');
+    expect(csv).not.toContain('stones,');
+    expect(csv).not.toContain('dropped_stone,');
   });
 
   it('generates UTF-8 BOM CSV for audience questions', () => {

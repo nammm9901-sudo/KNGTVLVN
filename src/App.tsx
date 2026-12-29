@@ -11,12 +11,10 @@ import {
 } from './lib/storage';
 import { sendVoteChanges } from './lib/votesClient';
 import type { VoteChange } from './lib/voteSchema';
-import { BackpackPage } from './pages/BackpackPage';
 import { BlindBoxPage } from './pages/BlindBoxPage';
 import { CheckInPage } from './pages/CheckInPage';
 import { HandbookPage } from './pages/HandbookPage';
 import { HomePage } from './pages/HomePage';
-import { PromisePage } from './pages/PromisePage';
 import { QuestionsPage } from './pages/QuestionsPage';
 import { StatsPage } from './pages/StatsPage';
 
@@ -28,11 +26,7 @@ export function App() {
     saveJourneyState(journey);
   }, [journey]);
 
-  const hasProgress =
-    journey.weather !== null ||
-    journey.selectedStones.length > 0 ||
-    journey.openedCardIds.length > 0 ||
-    journey.promiseText.trim().length > 0;
+  const hasProgress = journey.weather !== null || journey.openedCardIds.length > 0;
 
   function handleSelectWeather(weather: WeatherId) {
     if (journey.weather === weather) return;
@@ -45,42 +39,6 @@ export function App() {
     setJourney((prev) => ({ ...prev, weather }));
   }
 
-  function handleToggleStone(id: string) {
-    const exists = journey.selectedStones.includes(id);
-    const nextStones = exists
-      ? journey.selectedStones.filter((item) => item !== id)
-      : [...journey.selectedStones, id];
-    const changes: VoteChange[] = [{ category: 'stones', option: id, delta: exists ? -1 : 1 }];
-    const shouldClearDropped = journey.droppedStone === id && !nextStones.includes(id);
-    if (shouldClearDropped) {
-      changes.push({ category: 'dropped_stone', option: id, delta: -1 });
-    }
-    sendVoteChanges(changes);
-    setJourney((prev) => {
-      const selectedStones = prev.selectedStones.includes(id)
-        ? prev.selectedStones.filter((item) => item !== id)
-        : [...prev.selectedStones, id];
-      const droppedStone =
-        prev.droppedStone && selectedStones.includes(prev.droppedStone)
-          ? prev.droppedStone
-          : null;
-      return { ...prev, selectedStones, droppedStone };
-    });
-  }
-
-  function handleDropStone(id: string) {
-    const nextDropped = journey.droppedStone === id ? null : id;
-    const changes: VoteChange[] = [];
-    if (journey.droppedStone) {
-      changes.push({ category: 'dropped_stone', option: journey.droppedStone, delta: -1 });
-    }
-    if (nextDropped) {
-      changes.push({ category: 'dropped_stone', option: nextDropped, delta: 1 });
-    }
-    sendVoteChanges(changes);
-    setJourney((prev) => ({ ...prev, droppedStone: nextDropped }));
-  }
-
   function handleOpenCard(boxNumber: number, cardId: number) {
     if (journey.openedCardIds.length > 0) return;
     const code = String(cardId).padStart(2, '0');
@@ -90,10 +48,6 @@ export function App() {
         ? prev
         : { ...prev, openedCardIds: [cardId], openedBoxNumber: boxNumber },
     );
-  }
-
-  function handleChangePromise(promiseText: string) {
-    setJourney((prev) => ({ ...prev, promiseText }));
   }
 
   function handleResetJourney() {
@@ -108,16 +62,6 @@ export function App() {
     case '/check-in':
       content = <CheckInPage weather={journey.weather} onSelectWeather={handleSelectWeather} />;
       break;
-    case '/backpack':
-      content = (
-        <BackpackPage
-          selectedStones={journey.selectedStones}
-          droppedStone={journey.droppedStone}
-          onToggleStone={handleToggleStone}
-          onDropStone={handleDropStone}
-        />
-      );
-      break;
     case '/blindbox':
       content = (
         <BlindBoxPage
@@ -125,11 +69,6 @@ export function App() {
           openedBoxNumber={journey.openedBoxNumber}
           onOpenCard={handleOpenCard}
         />
-      );
-      break;
-    case '/promise':
-      content = (
-        <PromisePage promiseText={journey.promiseText} onChangePromise={handleChangePromise} />
       );
       break;
     case '/questions':

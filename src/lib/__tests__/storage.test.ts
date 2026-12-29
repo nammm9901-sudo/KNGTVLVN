@@ -28,13 +28,22 @@ describe('journey storage', () => {
     const state = {
       ...DEFAULT_JOURNEY_STATE,
       weather: 'rainy' as const,
-      selectedStones: ['grades', 'deadline'],
-      droppedStone: 'deadline',
       openedCardIds: [7],
       openedBoxNumber: 4,
-      promiseText: 'ngủ sớm hơn 30 phút',
     };
     saveJourneyState(state, mem);
+    expect(loadJourneyState(mem)).toEqual(state);
+
+    // Legacy removed fields in localStorage are ignored safely.
+    mem.store.set(
+      STORAGE_KEY,
+      JSON.stringify({
+        ...state,
+        selectedStones: ['grades', 'deadline'],
+        droppedStone: 'deadline',
+        promiseText: 'ngủ sớm hơn 30 phút',
+      }),
+    );
     expect(loadJourneyState(mem)).toEqual(state);
 
     // Legacy multi-card entries clamp to a single opened blind box card.

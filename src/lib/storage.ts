@@ -2,11 +2,8 @@ import { BLIND_BOX_CARDS, type WeatherId } from '../data/workshopContent';
 
 export interface JourneyState {
   weather: WeatherId | null;
-  selectedStones: string[];
-  droppedStone: string | null;
   openedCardIds: number[];
   openedBoxNumber: number | null;
-  promiseText: string;
 }
 
 export interface StorageLike {
@@ -19,11 +16,8 @@ export const STORAGE_KEY = 'study_and_mind_journey_v1';
 
 export const DEFAULT_JOURNEY_STATE: JourneyState = {
   weather: null,
-  selectedStones: [],
-  droppedStone: null,
   openedCardIds: [],
   openedBoxNumber: null,
-  promiseText: '',
 };
 
 function getDefaultStorage(): StorageLike | null {
@@ -42,8 +36,6 @@ export function loadJourneyState(storage: StorageLike | null = getDefaultStorage
     const parsed = JSON.parse(raw) as Partial<JourneyState>;
     return {
       weather: parsed.weather ?? null,
-      selectedStones: Array.isArray(parsed.selectedStones) ? parsed.selectedStones : [],
-      droppedStone: typeof parsed.droppedStone === 'string' ? parsed.droppedStone : null,
       openedCardIds: Array.isArray(parsed.openedCardIds) ? parsed.openedCardIds.slice(0, 1) : [],
       openedBoxNumber:
         typeof parsed.openedBoxNumber === 'number' &&
@@ -51,7 +43,6 @@ export function loadJourneyState(storage: StorageLike | null = getDefaultStorage
         parsed.openedBoxNumber <= BLIND_BOX_CARDS.length
           ? parsed.openedBoxNumber
           : null,
-      promiseText: typeof parsed.promiseText === 'string' ? parsed.promiseText : '',
     };
   } catch {
     return DEFAULT_JOURNEY_STATE;

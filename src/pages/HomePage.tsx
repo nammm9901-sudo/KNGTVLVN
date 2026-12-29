@@ -1,4 +1,4 @@
-import { ArrowRight, Gift, HeartHandshake, MessageCircleQuestion } from 'lucide-react';
+import { ArrowRight, HeartHandshake } from 'lucide-react';
 import { SITE_CONFIG } from '../config/site';
 import { buildHashHref } from '../lib/hashRoute';
 
@@ -37,46 +37,30 @@ export function HomePage({ hasProgress, onResetJourney }: HomePageProps) {
           “{SITE_CONFIG.coreMessage}”
         </blockquote>
 
-        <div className="pt-1 space-y-2.5">
+        <div className="pt-1">
           <a
             href={buildHashHref('/check-in')}
             className="btn-primary-sage w-full min-h-13 px-6 rounded-2xl text-white font-bold text-base inline-flex items-center justify-center gap-2"
           >
-            Bắt đầu (4 bước)
+            Bắt đầu (3 bước)
             <ArrowRight className="w-4.5 h-4.5" />
-          </a>
-
-          <a
-            href={buildHashHref('/blindbox')}
-            className="btn-tactile w-full min-h-11 px-5 rounded-2xl bg-[#fffdf9] border border-[#6b9e8e]/35 text-[#4f7f70] font-semibold text-sm inline-flex items-center justify-center gap-2 hover:bg-[#e6f0ec]"
-          >
-            <Gift className="w-4 h-4" />
-            Xé ngay Blind Box thông điệp
           </a>
         </div>
       </section>
 
-      <section className="grid grid-cols-2 gap-3" aria-label="Lối tắt nhanh">
-        <a
-          href={buildHashHref('/questions')}
-          className="soft-card btn-tactile p-4 flex flex-col gap-2 hover:-translate-y-0.5 hover:bg-[#fdf4df]/60"
-        >
-          <span className="w-10 h-10 rounded-xl bg-[#fdf4df] ring-1 ring-inset ring-[#f4c97a]/55 text-[#9b6e19] flex items-center justify-center">
-            <MessageCircleQuestion className="w-4.5 h-4.5" />
-          </span>
-          <span className="text-sm font-bold text-[#2f3437]">Gửi câu hỏi</span>
-          <span className="text-xs text-[#5c6469]">Hỏi đáp ẩn danh</span>
-        </a>
-
+      <section aria-label="Lối tắt nhanh">
         <a
           href={buildHashHref('/handbook', 'support')}
-          className="soft-card btn-tactile p-4 flex flex-col gap-2 hover:-translate-y-0.5 hover:bg-[#fbeae7]/55"
+          className="soft-card btn-tactile p-4 flex items-center gap-3.5 hover:-translate-y-0.5 hover:bg-[#fbeae7]/55"
         >
-          <span className="w-10 h-10 rounded-xl bg-[#fbeae7] ring-1 ring-inset ring-[#d97766]/35 text-[#b44b3c] flex items-center justify-center">
+          <span className="w-10 h-10 shrink-0 rounded-xl bg-[#fbeae7] ring-1 ring-inset ring-[#d97766]/35 text-[#b44b3c] flex items-center justify-center">
             <HeartHandshake className="w-4.5 h-4.5" />
           </span>
-          <span className="text-sm font-bold text-[#2f3437]">Kênh hỗ trợ</span>
-          <span className="text-xs text-[#5c6469]">Liên hệ &amp; cẩm nang</span>
+          <span className="flex-1 min-w-0">
+            <span className="block text-sm font-bold text-[#2f3437]">Kênh hỗ trợ</span>
+            <span className="block text-xs text-[#5c6469]">Liên hệ &amp; cẩm nang</span>
+          </span>
+          <ArrowRight className="w-4 h-4 shrink-0 text-[#5c6469]" aria-hidden="true" />
         </a>
       </section>
 
