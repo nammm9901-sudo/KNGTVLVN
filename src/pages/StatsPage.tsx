@@ -141,13 +141,13 @@ export function StatsPage() {
   });
 
   return (
-    <div className="space-y-5">
+    <div className="section-enter space-y-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="space-y-1">
           <p className="text-xs font-bold uppercase tracking-wider text-[#6b9e8e]">
             Thống kê &amp; Hỏi đáp ẩn danh · Talkshow Online
           </p>
-          <h1 className="text-2xl font-extrabold text-[#2f3437]">
+          <h1 className="text-2xl font-extrabold tracking-[-0.02em] text-[#2f3437]">
             Tổng hợp bình chọn &amp; Câu hỏi
           </h1>
           {formattedTime && (
@@ -335,7 +335,7 @@ export function StatsPage() {
               <button
                 type="button"
                 onClick={handleDownloadSql}
-                className="min-h-11 px-4 rounded-xl bg-[#6b9e8e] text-white text-xs font-bold inline-flex items-center gap-1.5 hover:bg-[#4f7f70] cursor-pointer"
+                className="btn-primary-sage min-h-11 px-4 rounded-xl text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
               >
                 <Download className="w-4 h-4" />
                 Tải file SQL cho SSMS (.sql)
@@ -360,13 +360,13 @@ export function StatsPage() {
             {VOTE_CATEGORIES.map((category) => {
               const total = getVoteTotal(counts, category.id);
               return (
-                <section key={category.id} className="soft-card p-5 space-y-3">
+                <section key={category.id} className="soft-card cv-auto p-5 space-y-3">
                   <div className="flex items-start justify-between gap-2">
                     <div>
                       <h2 className="text-base font-extrabold text-[#2f3437]">{category.title}</h2>
                       <p className="text-xs text-[#5c6469]">{category.description}</p>
                     </div>
-                    <span className="text-xs font-bold text-[#4f7f70] bg-[#e6f0ec] px-2.5 py-1 rounded-full whitespace-nowrap">
+                    <span className="soft-pill text-xs font-bold tabular-nums text-[#4f7f70] bg-[#e6f0ec] ring-1 ring-inset ring-[#6b9e8e]/20 px-2.5 py-1 rounded-full whitespace-nowrap">
                       {total} lượt
                     </span>
                   </div>
@@ -385,8 +385,8 @@ export function StatsPage() {
                           </div>
                           <div className="h-2 rounded-full bg-[#f2ece2] overflow-hidden">
                             <div
-                              className="h-full rounded-full bg-[#6b9e8e] transition-all duration-300"
-                              style={{ width: `${pct}%` }}
+                              className="progress-track h-full w-full rounded-full bg-gradient-to-r from-[#6b9e8e] to-[#5a9180]"
+                              style={{ transform: `scaleX(${pct / 100})` }}
                             />
                           </div>
                         </div>

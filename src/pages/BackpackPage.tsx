@@ -26,12 +26,12 @@ export function BackpackPage({
   const dropped = PRESSURE_STONES.find((stone) => stone.id === droppedStone) ?? null;
 
   return (
-    <div className="space-y-4">
+    <div className="section-enter space-y-4">
       <div className="space-y-1 text-center">
         <p className="text-xs font-bold uppercase tracking-wider text-[#6b9e8e]">
           Chiếc Balo Áp Lực
         </p>
-        <h1 className="text-2xl font-extrabold text-[#2f3437]">
+        <h1 className="text-2xl font-extrabold tracking-[-0.02em] text-[#2f3437]">
           Tối nay bạn muốn đặt xuống điều gì?
         </h1>
         <p className="text-sm text-[#5c6469]">Chọn những “cục đá” đang đè nặng vai bạn.</p>
@@ -46,10 +46,10 @@ export function BackpackPage({
               type="button"
               onClick={() => onToggleStone(stone.id)}
               aria-pressed={active}
-              className={`min-h-10 px-3.5 py-2 rounded-full text-xs font-semibold border transition-colors cursor-pointer ${
+              className={`btn-tactile min-h-10 px-3.5 py-2 rounded-full text-xs font-semibold border cursor-pointer ${
                 active
-                  ? 'bg-[#6b9e8e] border-[#6b9e8e] text-white shadow-xs'
-                  : 'bg-white/90 border-[#2f3437]/10 text-[#2f3437] hover:bg-[#e6f0ec]'
+                  ? 'bg-[#6b9e8e] border-[#6b9e8e] text-white shadow-[0_8px_18px_-12px_rgba(79,127,112,0.75)]'
+                  : 'bg-[#fffdf9] border-[#2f3437]/10 text-[#2f3437] shadow-[0_1px_2px_rgba(47,52,55,0.03)] hover:bg-[#e6f0ec] hover:border-[#6b9e8e]/35'
               }`}
             >
               <span className="mr-1.5" aria-hidden="true">

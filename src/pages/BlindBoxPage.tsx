@@ -42,12 +42,12 @@ export function BlindBoxPage({ openedCardIds, openedBoxNumber, onOpenCard }: Bli
   }
 
   return (
-    <div className="space-y-4">
+    <div className="section-enter space-y-4">
       <div className="space-y-1 text-center">
         <p className="text-xs font-bold uppercase tracking-wider text-[#6b9e8e]">
           Thông Điệp Yêu Thương Nhỏ
         </p>
-        <h1 className="text-2xl font-extrabold text-[#2f3437]">
+        <h1 className="text-2xl font-extrabold tracking-[-0.02em] text-[#2f3437]">
           {hasOpened ? 'Thông điệp dành riêng cho bạn' : 'Chọn 1 túi mù dành cho bạn'}
         </h1>
         <p className="text-sm text-[#5c6469]">
@@ -61,7 +61,7 @@ export function BlindBoxPage({ openedCardIds, openedBoxNumber, onOpenCard }: Bli
         <button
           type="button"
           onClick={handleRandomOpen}
-          className="w-full min-h-12 px-5 rounded-2xl bg-[#f4c97a] text-[#2f3437] text-sm font-extrabold inline-flex items-center justify-center gap-2 shadow-xs hover:bg-[#eab95d] transition-colors cursor-pointer"
+          className="btn-tactile w-full min-h-12 px-5 rounded-2xl bg-gradient-to-b from-[#f8d48c] to-[#f1c067] text-[#2f3437] text-sm font-extrabold inline-flex items-center justify-center gap-2 shadow-[inset_0_1px_0_rgba(255,255,255,0.65),0_10px_22px_-14px_rgba(180,124,28,0.6)] hover:brightness-[0.98] cursor-pointer"
         >
           <Sparkles className="w-4 h-4" />
           Xé ngẫu nhiên 1 túi mù
@@ -86,12 +86,12 @@ export function BlindBoxPage({ openedCardIds, openedBoxNumber, onOpenCard }: Bli
                     ? `Hộp số ${boxCode} đã khóa`
                     : `Mở hộp bí mật số ${boxCode}`
               }
-              className={`aspect-square rounded-2xl border-2 flex flex-col items-center justify-center transition-all ${
+              className={`btn-tactile aspect-square rounded-2xl border-2 flex flex-col items-center justify-center ${
                 isOpened
-                  ? 'border-[#2f3437] bg-white shadow-sm scale-[1.03]'
+                  ? 'border-[#2f3437] bg-[#fffdf9] shadow-[0_10px_20px_-14px_rgba(47,52,55,0.38)] scale-[1.03]'
                   : isLocked
-                    ? 'border-[#2f3437]/10 bg-[#f2ece2]/65 opacity-50 cursor-not-allowed'
-                    : 'border-dashed border-[#6b9e8e]/60 bg-white/90 hover:bg-[#fdf4df] cursor-pointer'
+                    ? 'border-[#2f3437]/10 bg-[#f2ece2]/70 opacity-50 cursor-not-allowed'
+                    : 'border-dashed border-[#6b9e8e]/55 bg-gradient-to-b from-[#fffdf9] to-[#f7f2e8] shadow-[0_1px_2px_rgba(47,52,55,0.04)] hover:from-[#fdf4df] hover:to-[#fae9c1] hover:border-[#e3b055] hover:-translate-y-0.5 cursor-pointer'
               }`}
             >
               {isLocked ? (

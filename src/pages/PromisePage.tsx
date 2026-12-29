@@ -13,12 +13,14 @@ export function PromisePage({ promiseText, onChangePromise }: PromisePageProps) 
   const previewText = promiseText.trim() || '________';
 
   return (
-    <div className="space-y-4">
+    <div className="section-enter space-y-4">
       <div className="space-y-1 text-center">
         <p className="text-xs font-bold uppercase tracking-wider text-[#6b9e8e]">
           Lời Hứa Nhỏ Ngày Mai
         </p>
-        <h1 className="text-2xl font-extrabold text-[#2f3437]">Một điều tử tế cho tối nay</h1>
+        <h1 className="text-2xl font-extrabold tracking-[-0.02em] text-[#2f3437]">
+          Một điều tử tế cho tối nay
+        </h1>
         <p className="text-sm text-[#5c6469]">Chọn nhanh hoặc tự viết lời hứa của bạn.</p>
       </div>
 
@@ -69,7 +71,7 @@ export function PromisePage({ promiseText, onChangePromise }: PromisePageProps) 
         <button
           type="button"
           onClick={() => void exportPromiseCardPng(promiseText)}
-          className="w-full min-h-12 px-5 rounded-2xl bg-[#6b9e8e] text-white text-sm font-bold inline-flex items-center justify-center gap-2 hover:bg-[#4f7f70] transition-colors cursor-pointer"
+          className="btn-primary-sage w-full min-h-12 px-5 rounded-2xl text-white text-sm font-bold inline-flex items-center justify-center gap-2 cursor-pointer"
         >
           <Download className="w-4 h-4" />
           Lưu thẻ Lời Hứa (PNG)

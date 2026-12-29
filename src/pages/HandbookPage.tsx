@@ -17,13 +17,15 @@ export function HandbookPage({ openedCardId }: HandbookPageProps) {
   const openedCard = BLIND_BOX_CARDS.find((card) => card.id === openedCardId) ?? null;
 
   return (
-    <div className="space-y-5">
+    <div className="section-enter space-y-5">
       <div className="flex items-start justify-between gap-3">
         <div className="space-y-1">
           <p className="text-xs font-bold uppercase tracking-wider text-[#6b9e8e]">
             Mini Handbook
           </p>
-          <h1 className="text-2xl font-extrabold text-[#2f3437]">Bỏ túi đối đầu áp lực</h1>
+          <h1 className="text-2xl font-extrabold tracking-[-0.02em] text-[#2f3437]">
+            Bỏ túi đối đầu áp lực
+          </h1>
           <p className="text-sm text-[#5c6469]">
             {SITE_CONFIG.programName} &amp; {SITE_CONFIG.programTagline}
           </p>
@@ -78,7 +80,7 @@ export function HandbookPage({ openedCardId }: HandbookPageProps) {
         </div>
       </section>
 
-      <section className="soft-card p-5 space-y-3">
+      <section className="soft-card cv-auto p-5 space-y-3">
         <h2 className="text-base font-extrabold text-[#2f3437]">
           Hệ thống biện pháp đối đầu (3 cấp độ)
         </h2>
@@ -107,7 +109,7 @@ export function HandbookPage({ openedCardId }: HandbookPageProps) {
         </div>
       </section>
 
-      <section className="soft-card p-5 space-y-3">
+      <section className="soft-card cv-auto p-5 space-y-3">
         <h2 className="text-base font-extrabold text-[#2f3437]">Mẫu câu giao tiếp hỗ trợ</h2>
         <div className="space-y-2 text-xs">
           {HELP_SEEKING_LINES.map((line) => (

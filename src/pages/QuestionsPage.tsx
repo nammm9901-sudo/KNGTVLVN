@@ -44,12 +44,12 @@ export function QuestionsPage() {
   }
 
   return (
-    <div className="space-y-4">
+    <div className="section-enter space-y-4">
       <div className="space-y-1 text-center">
         <p className="text-xs font-bold uppercase tracking-wider text-[#6b9e8e]">
           Hỏi Đáp Ẩn Danh
         </p>
-        <h1 className="text-2xl font-extrabold text-[#2f3437]">
+        <h1 className="text-2xl font-extrabold tracking-[-0.02em] text-[#2f3437]">
           Gửi câu hỏi cho nhóm thuyết trình
         </h1>
         <p className="text-sm text-[#5c6469]">
@@ -142,7 +142,7 @@ export function QuestionsPage() {
           <button
             type="submit"
             disabled={submitting}
-            className="w-full min-h-12 px-5 rounded-2xl bg-[#6b9e8e] text-white text-sm font-bold inline-flex items-center justify-center gap-2 hover:bg-[#4f7f70] disabled:opacity-60 transition-colors cursor-pointer"
+            className="btn-primary-sage w-full min-h-12 px-5 rounded-2xl text-white text-sm font-bold inline-flex items-center justify-center gap-2 disabled:opacity-60 cursor-pointer"
           >
             <Send className="w-4 h-4" />
             {submitting ? 'Đang gửi...' : 'Gửi câu hỏi ẩn danh'}

@@ -23,15 +23,15 @@ export function AppShell({ currentPath, children, wide = false }: AppShellProps)
 
   return (
     <div className="min-h-dvh flex flex-col">
-      <header className="no-print sticky top-0 z-20 backdrop-blur-md bg-[#faf7f2]/88 border-b border-[#2f3437]/6">
+      <header className="no-print sticky top-0 z-20 app-header">
         <div
           className={`${wide ? 'max-w-3xl' : 'max-w-md'} mx-auto px-4 h-14 flex items-center justify-between gap-2`}
         >
           <a
             href={buildHashHref('/')}
-            className="inline-flex items-center gap-2 text-sm font-bold text-[#2f3437] hover:text-[#4f7f70] transition-colors whitespace-nowrap"
+            className="btn-tactile inline-flex items-center gap-2.5 text-sm font-extrabold tracking-[-0.015em] text-[#2f3437] hover:text-[#4f7f70] whitespace-nowrap"
           >
-            <span className="w-7 h-7 rounded-full bg-[#e6f0ec] flex items-center justify-center text-[#4f7f70]">
+            <span className="w-7.5 h-7.5 rounded-full bg-[#e6f0ec] ring-1 ring-inset ring-[#6b9e8e]/20 flex items-center justify-center text-[#4f7f70]">
               {currentPath === '/' ? (
                 <Home className="w-3.5 h-3.5" />
               ) : (
@@ -42,7 +42,7 @@ export function AppShell({ currentPath, children, wide = false }: AppShellProps)
           </a>
 
           {isJourneyStep && (
-            <span className="text-xs font-semibold text-[#4f7f70] bg-[#e6f0ec] px-2.5 py-1 rounded-full whitespace-nowrap">
+            <span className="soft-pill text-xs font-bold tabular-nums text-[#4f7f70] bg-[#e6f0ec] ring-1 ring-inset ring-[#6b9e8e]/20 px-2.5 py-1 rounded-full whitespace-nowrap">
               Bước {stepIndex + 1}/{JOURNEY_STEPS.length}
             </span>
           )}
@@ -51,17 +51,17 @@ export function AppShell({ currentPath, children, wide = false }: AppShellProps)
             href={buildHashHref('/handbook', 'support')}
             aria-label="Kênh hỗ trợ tâm lý"
             title="Kênh hỗ trợ"
-            className="w-9 h-9 rounded-full flex items-center justify-center text-[#4f7f70] hover:bg-[#e6f0ec] transition-colors"
+            className="btn-tactile w-9 h-9 rounded-full flex items-center justify-center text-[#4f7f70] hover:bg-[#e6f0ec]"
           >
             <HeartHandshake className="w-4.5 h-4.5" />
           </a>
         </div>
 
         {isJourneyStep && (
-          <div className="h-1 bg-[#f2ece2] w-full">
+          <div className="h-1 bg-[#f2ece2] w-full overflow-hidden">
             <div
-              className="h-full bg-[#6b9e8e] transition-all duration-300 ease-out"
-              style={{ width: `${progressPercent}%` }}
+              className="progress-track h-full w-full bg-gradient-to-r from-[#6b9e8e] via-[#5f9584] to-[#f4c97a]"
+              style={{ transform: `scaleX(${progressPercent / 100})` }}
             />
           </div>
         )}
@@ -109,7 +109,7 @@ export function StepActions({ prevPath, nextPath, nextLabel = 'Tiếp tục →'
       {prevPath && (
         <a
           href={buildHashHref(prevPath)}
-          className="px-4 min-h-12 rounded-2xl border border-[#2f3437]/12 bg-white/80 text-sm font-semibold text-[#5c6469] inline-flex items-center justify-center hover:bg-[#f2ece2] transition-colors"
+          className="btn-tactile px-4 min-h-12 rounded-2xl border border-[#2f3437]/12 bg-[#fffdf9] text-sm font-semibold text-[#5c6469] inline-flex items-center justify-center hover:bg-[#f2ece2]"
         >
           ← Trước
         </a>
@@ -117,7 +117,7 @@ export function StepActions({ prevPath, nextPath, nextLabel = 'Tiếp tục →'
       {nextPath && (
         <a
           href={buildHashHref(nextPath)}
-          className="flex-1 min-h-12 px-5 rounded-2xl bg-[#6b9e8e] text-white text-sm font-bold inline-flex items-center justify-center shadow-sm hover:bg-[#4f7f70] transition-colors"
+          className="btn-primary-sage flex-1 min-h-12 px-5 rounded-2xl text-white text-sm font-bold inline-flex items-center justify-center"
         >
           {nextLabel}
         </a>

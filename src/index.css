@@ -23,17 +23,33 @@
     font-family: var(--font-sans);
     scroll-behavior: smooth;
     -webkit-tap-highlight-color: transparent;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
   }
 
   body {
+    position: relative;
     margin: 0;
     min-height: 100dvh;
+    background-color: var(--color-cream);
+    overflow-x: clip;
+  }
+
+  /* Fixed GPU-composited backdrop replaces background-attachment: fixed to prevent CPU repaint jank on scroll. */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
     background:
-      radial-gradient(circle at 88% 8%, rgba(244, 201, 122, 0.24), transparent 36%),
-      radial-gradient(circle at 12% 18%, rgba(107, 158, 142, 0.16), transparent 40%),
+      radial-gradient(60rem 40rem at 92% 4%, rgba(244, 201, 122, 0.28), transparent 62%),
+      radial-gradient(54rem 38rem at 8% 14%, rgba(107, 158, 142, 0.2), transparent 60%),
+      radial-gradient(46rem 34rem at 86% 92%, rgba(217, 119, 102, 0.08), transparent 65%),
       var(--color-cream);
-    background-attachment: fixed;
-    overflow-x: hidden;
+    transform: translateZ(0);
+    will-change: transform;
   }
 
   button,
@@ -43,6 +59,11 @@
     font-family: inherit;
   }
 
+  ::selection {
+    background-color: var(--color-sage-soft);
+    color: var(--color-ink);
+  }
+
   :focus-visible {
     outline: 2.5px solid var(--color-sage-dark);
     outline-offset: 2px;
@@ -50,24 +71,94 @@
 }
 
 .soft-card {
-  background: rgba(255, 255, 255, 0.88);
-  border: 1px solid rgba(47, 52, 55, 0.08);
-  border-radius: 1.25rem;
-  box-shadow: 0 8px 28px -18px rgba(47, 52, 55, 0.22);
+  background-color: #fffdf9;
+  border: 1px solid rgba(47, 52, 55, 0.07);
+  border-radius: 1.375rem;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.96),
+    0 1px 2px rgba(47, 52, 55, 0.04),
+    0 14px 32px -20px rgba(47, 52, 55, 0.2);
+}
+
+.soft-pill {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+
+.btn-primary-sage {
+  background-image: linear-gradient(180deg, #74a998 0%, #5f9282 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 10px 22px -12px rgba(79, 127, 112, 0.65);
+  transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1), filter 150ms ease, box-shadow 150ms ease;
+}
+
+.btn-primary-sage:hover {
+  filter: brightness(0.96);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    0 12px 24px -12px rgba(79, 127, 112, 0.72);
+}
+
+.btn-primary-sage:active {
+  transform: scale(0.985);
+}
+
+.btn-tactile {
+  transition:
+    transform 150ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 150ms ease,
+    border-color 150ms ease,
+    box-shadow 150ms ease;
+}
+
+.btn-tactile:active:not(:disabled) {
+  transform: scale(0.982);
 }
 
 .blindbox-reveal {
-  animation: boxReveal 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: boxReveal 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.section-enter {
+  animation: sectionFade 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.progress-track {
+  transform-origin: left center;
+  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.app-header {
+  background-color: rgba(250, 247, 242, 0.96);
+  border-bottom: 1px solid rgba(47, 52, 55, 0.08);
+  box-shadow: 0 6px 20px -18px rgba(47, 52, 55, 0.28);
+}
+
+.cv-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 180px;
 }
 
 @keyframes boxReveal {
   from {
     opacity: 0;
-    transform: translateY(10px) scale(0.96);
+    transform: translate3d(0, 10px, 0) scale(0.97);
   }
   to {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes sectionFade {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
   }
 }
 
@@ -75,14 +166,26 @@
   html {
     scroll-behavior: auto;
   }
-  .blindbox-reveal {
+  .blindbox-reveal,
+  .section-enter {
     animation: none;
+  }
+  .progress-track,
+  .btn-primary-sage,
+  .btn-tactile {
+    transition: none;
   }
 }
 
 @media print {
   body {
     background: #ffffff !important;
+  }
+  body::before {
+    display: none !important;
+  }
+  .cv-auto {
+    content-visibility: visible !important;
   }
   .no-print {
     display: none !important;
