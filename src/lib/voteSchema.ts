@@ -59,7 +59,7 @@ export const VOTE_CATEGORIES: VoteCategoryMeta[] = [
   {
     id: 'blindbox',
     title: 'Lượt mở từng thông điệp Blind Box',
-    description: 'Số lần 8 thông điệp được bốc ngẫu nhiên',
+    description: `Số lần ${BLIND_BOX_CARDS.length} thông điệp được bốc ngẫu nhiên`,
     options: BLIND_BOX_CARDS.map((c) => ({
       key: `card_${c.code}`,
       label: `Thẻ ${c.code} · ${c.title}`,

@@ -9,24 +9,18 @@ export interface SupportChannel {
   isPlaceholder: boolean;
 }
 
-export type Dass21Mode = 'builtin' | 'external' | 'both';
-
 export const SITE_CONFIG = {
-  programName: 'STUDY & MIND',
-  programTagline: 'BEHIND THE SMILE',
-  subtitle: 'Thấu hiểu áp lực, lắng nghe chính mình — Đằng sau chiếc story "ổn", bạn đang thế nào?',
+  programName: 'Áp Lực Học Tập',
+  programTagline: 'BIỆN PHÁP ĐỐI ĐẦU',
+  subtitle:
+    'Cùng nhận diện áp lực học tập và thực hành 3 tầng biện pháp đối đầu dành cho sinh viên đại học.',
   coreMessage:
-    'Không phải mọi nụ cười đều có nghĩa là ổn — và bạn không cần đợi đến lúc kiệt sức mới cho phép mình nghỉ ngơi hay mở lời tìm giúp đỡ.',
-  courseLabel: 'Workshop Môn Kỹ năng giao tiếp',
-  actionPillars: 'Nhận diện stress · Hiểu lo âu · Quan tâm trầm cảm · Chủ động chăm sóc & mở lời',
+    'Áp lực học tập không có nghĩa là bạn "yếu kém" hay "lười biếng". Nó là tín hiệu cho thấy cán cân giữa yêu cầu và nguồn lực đang bị lệch — và hoàn toàn có thể điều chỉnh được.',
+  courseLabel: 'Talkshow Online · Môn Kỹ năng giao tiếp',
+  actionPillars:
+    'Check-in cảm xúc · Phân tích áp lực · 3 tầng biện pháp · 10 thông điệp yêu thương',
   disclaimerShort:
-    'Nội dung chỉ mang tính sàng lọc & lan tỏa thông điệp tích cực, không thay thế chẩn đoán hay điều trị y khoa.',
-  /**
-   * Chuyển sang 'external' nếu BTC muốn dùng Google Form riêng,
-   * hoặc 'both' để giữ cả bản tự chấm client-side lẫn link dự phòng.
-   */
-  dass21Mode: 'builtin' as Dass21Mode,
-  externalDass21Url: '',
+    'Nội dung thuộc Talkshow Online: Áp lực học tập & Biện pháp đối đầu, không thay thế chẩn đoán hay điều trị y khoa.',
   /**
    * Cập nhật thông tin liên hệ thật trước khi chia sẻ mã QR công khai.
    * Đặt isPlaceholder: false cho từng mục đã xác minh.
@@ -38,7 +32,7 @@ export const SITE_CONFIG = {
       name: '[Tên đơn vị tham vấn của trường]',
       detail: '[Phòng / Tòa nhà / Giờ tiếp sinh viên]',
       contactLabel: '[Email hoặc số đặt lịch của trường]',
-      note: 'Cập nhật thông tin thật trong src/config/site.ts trước buổi workshop.',
+      note: 'Cập nhật thông tin thật trong src/config/site.ts trước buổi talkshow.',
       isPlaceholder: true,
     },
     {

@@ -14,10 +14,10 @@ import type { VoteChange } from './lib/voteSchema';
 import { BackpackPage } from './pages/BackpackPage';
 import { BlindBoxPage } from './pages/BlindBoxPage';
 import { CheckInPage } from './pages/CheckInPage';
-import { Dass21Page } from './pages/Dass21Page';
 import { HandbookPage } from './pages/HandbookPage';
 import { HomePage } from './pages/HomePage';
 import { PromisePage } from './pages/PromisePage';
+import { QuestionsPage } from './pages/QuestionsPage';
 import { StatsPage } from './pages/StatsPage';
 
 export function App() {
@@ -132,8 +132,8 @@ export function App() {
         <PromisePage promiseText={journey.promiseText} onChangePromise={handleChangePromise} />
       );
       break;
-    case '/dass-21':
-      content = <Dass21Page />;
+    case '/questions':
+      content = <QuestionsPage />;
       break;
     case '/handbook':
       content = <HandbookPage openedCardId={journey.openedCardIds[0] ?? null} />;

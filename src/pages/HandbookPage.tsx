@@ -1,4 +1,4 @@
-import { Printer } from 'lucide-react';
+import { MessageCircleQuestion, Printer } from 'lucide-react';
 import { SITE_CONFIG } from '../config/site';
 import {
   BLIND_BOX_CARDS,
@@ -8,14 +8,6 @@ import {
   WHEN_TO_SEEK_HELP,
 } from '../data/workshopContent';
 import { buildHashHref } from '../lib/hashRoute';
-
-const THRESHOLD_ROWS = [
-  { label: '🟢 Bình thường', d: '0–9', a: '0–7', s: '0–14' },
-  { label: '🟡 Nhẹ', d: '10–13', a: '8–9', s: '15–18' },
-  { label: '🟠 Vừa', d: '14–20', a: '10–14', s: '19–25' },
-  { label: '🔴 Nặng', d: '21–27', a: '15–19', s: '26–33' },
-  { label: '🚨 Rất nặng', d: '≥ 28', a: '≥ 20', s: '≥ 34' },
-];
 
 interface HandbookPageProps {
   openedCardId: number | null;
@@ -31,9 +23,9 @@ export function HandbookPage({ openedCardId }: HandbookPageProps) {
           <p className="text-xs font-bold uppercase tracking-wider text-[#6b9e8e]">
             Mini Handbook
           </p>
-          <h1 className="text-2xl font-extrabold text-[#2f3437]">Bỏ túi tự chăm sóc</h1>
+          <h1 className="text-2xl font-extrabold text-[#2f3437]">Bỏ túi đối đầu áp lực</h1>
           <p className="text-sm text-[#5c6469]">
-            {SITE_CONFIG.programName} – “{SITE_CONFIG.programTagline}”
+            {SITE_CONFIG.programName} &amp; {SITE_CONFIG.programTagline}
           </p>
         </div>
 
@@ -87,13 +79,30 @@ export function HandbookPage({ openedCardId }: HandbookPageProps) {
       </section>
 
       <section className="soft-card p-5 space-y-3">
-        <h2 className="text-base font-extrabold text-[#2f3437]">Mẹo tự chăm sóc nhanh</h2>
+        <h2 className="text-base font-extrabold text-[#2f3437]">
+          Hệ thống biện pháp đối đầu (3 cấp độ)
+        </h2>
         <div className="grid grid-cols-1 gap-2.5 text-xs leading-relaxed">
-          <div className="rounded-xl bg-[#fdf4df] p-3">
-            <strong>1. Cắt nhỏ 15 phút:</strong> Đặt đồng hồ 15 phút làm đúng 1 việc nhỏ nhất khi deadline quá lớn.
+          <div className="rounded-xl bg-[#fbeae7]/75 p-3 space-y-1">
+            <p className="font-bold text-[#8c2d23]">Tầng 1 — Cấp tốc (1–5 phút)</p>
+            <p className="text-[#2f3437]">
+              Box Breathing (4–4–4–4) hoặc 4–7–8; Grounding 5–4–3–2–1 kéo tâm trí về hiện tại;
+              Brain Dump 2 phút + khoanh tròn 1 việc nhỏ nhất làm ngay.
+            </p>
           </div>
-          <div className="rounded-xl bg-[#faf7f2] border border-[#2f3437]/8 p-3">
-            <strong>2. Self-talk tử tế:</strong> Nói chuyện với chính mình nhẹ nhàng như cách bạn an ủi đứa bạn thân.
+          <div className="rounded-xl bg-[#fdf4df] p-3 space-y-1">
+            <p className="font-bold text-[#7c5811]">Tầng 2 — Tạm thời (Vài ngày – 2 tuần)</p>
+            <p className="text-[#2f3437]">
+              Chia nhỏ đầu việc (Chunking) + Ma trận Eisenhower; Pomodoro 25/5 hoặc 50/10; hạ cầu
+              toàn có chủ đích (&ldquo;Done is better than perfect&rdquo;); Body doubling và hỏi đúng người.
+            </p>
+          </div>
+          <div className="rounded-xl bg-[#e6f0ec]/75 p-3 space-y-1">
+            <p className="font-bold text-[#285e42]">Tầng 3 — Lâu dài (Cả học kỳ)</p>
+            <p className="text-[#2f3437]">
+              Gom deadline vào 1 lịch chung + Buffer Time 2–3 ngày; Cognitive Reframing &amp; Growth
+              Mindset; giữ giấc ngủ, ăn uống, vận động nhẹ và mạng lưới hỗ trợ.
+            </p>
           </div>
         </div>
       </section>
@@ -119,34 +128,16 @@ export function HandbookPage({ openedCardId }: HandbookPageProps) {
 
       <section className="soft-card p-5 space-y-3">
         <div className="flex items-center justify-between gap-2">
-          <h2 className="text-base font-extrabold text-[#2f3437]">Bảng đèn tín hiệu DASS-21 (điểm ×2)</h2>
-          <a href={buildHashHref('/dass-21')} className="no-print text-xs font-bold text-[#4f7f70] hover:underline">
-            Tự làm →
+          <h2 className="text-base font-extrabold text-[#2f3437]">Nguyên tắc an toàn &amp; bảo mật</h2>
+          <a
+            href={buildHashHref('/questions')}
+            className="no-print text-xs font-bold text-[#4f7f70] hover:underline inline-flex items-center gap-1"
+          >
+            <MessageCircleQuestion className="w-3.5 h-3.5" />
+            Gửi câu hỏi →
           </a>
         </div>
-        <div className="overflow-x-auto">
-          <table className="w-full text-xs text-left border-collapse">
-            <thead>
-              <tr className="border-b border-[#2f3437]/12 text-[#5c6469]">
-                <th className="py-2 pr-2">Mức độ</th>
-                <th className="py-2 px-2">Trầm cảm (D)</th>
-                <th className="py-2 px-2">Lo âu (A)</th>
-                <th className="py-2 pl-2">Stress (S)</th>
-              </tr>
-            </thead>
-            <tbody>
-              {THRESHOLD_ROWS.map((row) => (
-                <tr key={row.label} className="border-b border-[#2f3437]/6 last:border-0">
-                  <td className="py-2 pr-2 font-semibold text-[#2f3437]">{row.label}</td>
-                  <td className="py-2 px-2 tabular-nums">{row.d}</td>
-                  <td className="py-2 px-2 tabular-nums">{row.a}</td>
-                  <td className="py-2 pl-2 tabular-nums">{row.s}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        <ul className="list-disc pl-5 space-y-1 text-[11px] leading-relaxed text-[#5c6469]">
+        <ul className="list-disc pl-5 space-y-1 text-xs leading-relaxed text-[#5c6469]">
           {SAFETY_PRINCIPLES.map((rule) => (
             <li key={rule}>{rule}</li>
           ))}
@@ -154,7 +145,7 @@ export function HandbookPage({ openedCardId }: HandbookPageProps) {
       </section>
 
       <section className="soft-card p-5 space-y-3">
-        <h2 className="text-base font-extrabold text-[#2f3437]">Thông điệp Blind Box của bạn</h2>
+        <h2 className="text-base font-extrabold text-[#2f3437]">Thông điệp yêu thương của bạn</h2>
         {openedCard ? (
           <div className="rounded-2xl bg-[#faf7f2] border border-[#2f3437]/8 p-4 space-y-1.5">
             <p className="text-xs font-bold" style={{ color: openedCard.accent }}>

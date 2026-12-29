@@ -11,7 +11,8 @@ describe('hashRoute parser', () => {
 
   it('parses valid routes with trailing slashes or anchors', () => {
     expect(parseHashRoute('#/blindbox')).toEqual({ path: '/blindbox', anchor: null });
-    expect(parseHashRoute('#/dass-21/')).toEqual({ path: '/dass-21', anchor: null });
+    expect(parseHashRoute('#/questions/')).toEqual({ path: '/questions', anchor: null });
+    expect(parseHashRoute('#/dass-21/')).toEqual({ path: '/', anchor: null });
     expect(parseHashRoute('#/handbook#support')).toEqual({ path: '/handbook', anchor: 'support' });
     expect(parseHashRoute('#/stats')).toEqual({ path: '/stats', anchor: null });
     expect(parseHashRoute('#/masks')).toEqual({ path: '/', anchor: null });
@@ -21,6 +22,7 @@ describe('hashRoute parser', () => {
   it('builds clean hash hrefs', () => {
     expect(buildHashHref('/')).toBe('#/');
     expect(buildHashHref('/blindbox')).toBe('#/blindbox');
+    expect(buildHashHref('/questions')).toBe('#/questions');
     expect(buildHashHref('/handbook', 'support')).toBe('#/handbook#support');
   });
 });

@@ -1,7 +1,7 @@
 const HASH_KEY = 'study_and_mind:votes:v1';
 const MAX_CHANGES_PER_REQUEST = 10;
 
-// Strict server-side allowlist mirrors src/lib/voteSchema.ts; DASS-21 is never accepted.
+// Strict server-side allowlist mirrors src/lib/voteSchema.ts.
 const ALLOWLIST: Record<string, string[]> = {
   weather: ['sunny', 'cloudy', 'rainy', 'storm'],
   stones: ['grades', 'deadline', 'family', 'finance', 'peer', 'relationship', 'future'],
@@ -15,6 +15,8 @@ const ALLOWLIST: Record<string, string[]> = {
     'card_06',
     'card_07',
     'card_08',
+    'card_09',
+    'card_10',
   ],
 };
 

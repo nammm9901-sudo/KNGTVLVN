@@ -9,7 +9,9 @@ interface BlindBoxPageProps {
   onOpenCard: (boxNumber: number, cardId: number) => void;
 }
 
-const BOX_NUMBERS = [1, 2, 3, 4, 5, 6, 7, 8];
+const BOX_NUMBERS = BLIND_BOX_CARDS.map((_, index) => index + 1);
+const TOTAL_BOXES = BOX_NUMBERS.length;
+const TOTAL_BOXES_LABEL = String(TOTAL_BOXES).padStart(2, '0');
 
 function pickRandomItem<T>(items: T[]): T {
   if (typeof crypto !== 'undefined' && typeof crypto.getRandomValues === 'function') {
@@ -29,7 +31,7 @@ export function BlindBoxPage({ openedCardIds, openedBoxNumber, onOpenCard }: Bli
 
   function openBox(boxNumber: number) {
     if (hasOpened) return;
-    // Random quote from all 8 messages regardless of which box number was tapped.
+    // Random quote from all messages regardless of which box number was tapped.
     const randomCard = pickRandomItem(BLIND_BOX_CARDS);
     onOpenCard(boxNumber, randomCard.id);
   }
@@ -43,7 +45,7 @@ export function BlindBoxPage({ openedCardIds, openedBoxNumber, onOpenCard }: Bli
     <div className="space-y-4">
       <div className="space-y-1 text-center">
         <p className="text-xs font-bold uppercase tracking-wider text-[#6b9e8e]">
-          Blind Box Thông Điệp
+          Thông Điệp Yêu Thương Nhỏ
         </p>
         <h1 className="text-2xl font-extrabold text-[#2f3437]">
           {hasOpened ? 'Thông điệp dành riêng cho bạn' : 'Chọn 1 túi mù dành cho bạn'}
@@ -51,7 +53,7 @@ export function BlindBoxPage({ openedCardIds, openedBoxNumber, onOpenCard }: Bli
         <p className="text-sm text-[#5c6469]">
           {hasOpened
             ? 'Mỗi bạn chỉ được mở 1 túi mù thôi nhé.'
-            : '8 thông điệp được xáo ngẫu nhiên trong 8 hộp — bạn chỉ mở duy nhất 1 hộp.'}
+            : `${TOTAL_BOXES} thông điệp được xáo ngẫu nhiên trong ${TOTAL_BOXES} hộp — bạn chỉ mở duy nhất 1 hộp.`}
         </p>
       </div>
 
@@ -66,7 +68,7 @@ export function BlindBoxPage({ openedCardIds, openedBoxNumber, onOpenCard }: Bli
         </button>
       )}
 
-      <div className="grid grid-cols-4 gap-2.5">
+      <div className="grid grid-cols-5 gap-2">
         {BOX_NUMBERS.map((boxNum) => {
           const boxCode = String(boxNum).padStart(2, '0');
           const isOpened = resolvedBoxNumber === boxNum;
@@ -131,7 +133,7 @@ export function BlindBoxPage({ openedCardIds, openedBoxNumber, onOpenCard }: Bli
             “{activeCard.message}”
           </p>
           <p className="text-[11px] text-[#5c6469]">
-            Thông điệp ngẫu nhiên #{activeCard.code} / 08
+            Thông điệp ngẫu nhiên #{activeCard.code} / {TOTAL_BOXES_LABEL}
           </p>
         </article>
       )}

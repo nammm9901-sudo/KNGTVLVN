@@ -84,8 +84,8 @@ export function AppShell({ currentPath, children, wide = false }: AppShellProps)
             <a href={buildHashHref('/handbook', 'support')} className="hover:underline">
               Kênh hỗ trợ
             </a>
-            <a href={buildHashHref('/dass-21')} className="hover:underline">
-              Sàng lọc DASS-21
+            <a href={buildHashHref('/questions')} className="hover:underline">
+              Gửi câu hỏi
             </a>
             <a href={buildHashHref('/handbook')} className="hover:underline">
               Mini Handbook

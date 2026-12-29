@@ -1,4 +1,4 @@
-import type { WeatherId } from '../data/workshopContent';
+import { BLIND_BOX_CARDS, type WeatherId } from '../data/workshopContent';
 
 export interface JourneyState {
   weather: WeatherId | null;
@@ -48,7 +48,7 @@ export function loadJourneyState(storage: StorageLike | null = getDefaultStorage
       openedBoxNumber:
         typeof parsed.openedBoxNumber === 'number' &&
         parsed.openedBoxNumber >= 1 &&
-        parsed.openedBoxNumber <= 8
+        parsed.openedBoxNumber <= BLIND_BOX_CARDS.length
           ? parsed.openedBoxNumber
           : null,
       promiseText: typeof parsed.promiseText === 'string' ? parsed.promiseText : '',

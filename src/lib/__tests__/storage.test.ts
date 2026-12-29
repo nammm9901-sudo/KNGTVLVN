@@ -41,7 +41,13 @@ describe('journey storage', () => {
     mem.store.set(STORAGE_KEY, JSON.stringify({ ...state, openedCardIds: [2, 5] }));
     expect(loadJourneyState(mem).openedCardIds).toEqual([2]);
 
-    // Out-of-range box numbers degrade cleanly to null.
+    // Box numbers 1..10 are accepted; out-of-range values degrade cleanly to null.
+    mem.store.set(STORAGE_KEY, JSON.stringify({ ...state, openedBoxNumber: 10 }));
+    expect(loadJourneyState(mem).openedBoxNumber).toBe(10);
+
+    mem.store.set(STORAGE_KEY, JSON.stringify({ ...state, openedBoxNumber: 11 }));
+    expect(loadJourneyState(mem).openedBoxNumber).toBeNull();
+
     mem.store.set(STORAGE_KEY, JSON.stringify({ ...state, openedBoxNumber: 99 }));
     expect(loadJourneyState(mem).openedBoxNumber).toBeNull();
 

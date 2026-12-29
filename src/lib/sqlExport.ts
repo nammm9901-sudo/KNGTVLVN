@@ -1,3 +1,4 @@
+import { getTopicLabel, type AudienceQuestion } from './questionSchema';
 import { VOTE_CATEGORIES, type VoteCounts } from './voteSchema';
 
 function sqlString(value: string): string {
@@ -24,8 +25,8 @@ export function buildSsmsSqlScript(counts: VoteCounts, snapshotAtIso: string): s
   }
 
   return [
-    '-- STUDY & MIND - Anonymous Vote Snapshot for SQL Server (SSMS)',
-    '-- Note: Khong bao gom bat ky du lieu DASS-21 hay thong tin ca nhan nao.',
+    '-- AP LUC HOC TAP & BIEN PHAP DOI DAU - Anonymous Vote Snapshot for SQL Server (SSMS)',
+    '-- Note: Du lieu thong ke binh chon an danh cua Talkshow Online.',
     `-- Snapshot (UTC): ${snapshotAtIso}`,
     '',
     "IF OBJECT_ID(N'dbo.StudyAndMindVotes', N'U') IS NULL",
@@ -72,6 +73,23 @@ export function buildVotesCsv(counts: VoteCounts, snapshotAtIso: string): string
         ].join(','),
       );
     }
+  }
+  return `\uFEFF${lines.join('\n')}\n`;
+}
+
+export function buildQuestionsCsv(questions: AudienceQuestion[], snapshotAtIso: string): string {
+  const lines = ['snapshot_at,id,topic,status,created_at,content'];
+  for (const q of questions) {
+    lines.push(
+      [
+        csvCell(snapshotAtIso),
+        csvCell(q.id),
+        csvCell(getTopicLabel(q.topic)),
+        csvCell(q.answered ? 'Đã giải đáp' : 'Chưa giải đáp'),
+        csvCell(q.createdAt),
+        csvCell(q.content),
+      ].join(','),
+    );
   }
   return `\uFEFF${lines.join('\n')}\n`;
 }

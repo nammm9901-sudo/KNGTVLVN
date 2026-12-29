@@ -1,6 +1,22 @@
 import { useEffect, useState } from 'react';
-import { AlertTriangle, Database, Download, RefreshCw } from 'lucide-react';
-import { buildSsmsSqlScript, buildVotesCsv, downloadTextFile } from '../lib/sqlExport';
+import {
+  AlertTriangle,
+  CheckCircle2,
+  Circle,
+  Database,
+  Download,
+  MessageSquareText,
+  RefreshCw,
+} from 'lucide-react';
+import { buildHashHref } from '../lib/hashRoute';
+import { getTopicLabel, type AudienceQuestion } from '../lib/questionSchema';
+import { fetchQuestions, setQuestionAnswered } from '../lib/questionsClient';
+import {
+  buildQuestionsCsv,
+  buildSsmsSqlScript,
+  buildVotesCsv,
+  downloadTextFile,
+} from '../lib/sqlExport';
 import { fetchVoteStats } from '../lib/votesClient';
 import {
   getVoteTotal,
@@ -8,25 +24,47 @@ import {
   type VoteCounts,
 } from '../lib/voteSchema';
 
+type QuestionFilter = 'all' | 'pending' | 'answered';
+
 export function StatsPage() {
   const [loading, setLoading] = useState(true);
   const [configured, setConfigured] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [counts, setCounts] = useState<VoteCounts | null>(null);
+  const [questions, setQuestions] = useState<AudienceQuestion[] | null>(null);
+  const [questionsError, setQuestionsError] = useState<string | null>(null);
+  const [questionFilter, setQuestionFilter] = useState<QuestionFilter>('all');
+  const [updatingId, setUpdatingId] = useState<string | null>(null);
   const [updatedAt, setUpdatedAt] = useState<string>('');
 
   async function loadStats() {
     setLoading(true);
     setError(null);
-    const data = await fetchVoteStats();
-    setConfigured(data.configured);
-    if (data.counts) {
-      setCounts(data.counts);
-      setUpdatedAt(data.updatedAt ?? new Date().toISOString());
+    setQuestionsError(null);
+
+    const [voteData, questionData] = await Promise.all([fetchVoteStats(), fetchQuestions()]);
+
+    const isConfigured = voteData.configured || questionData.configured;
+    setConfigured(isConfigured);
+
+    if (voteData.counts) {
+      setCounts(voteData.counts);
     } else {
       setCounts(null);
-      setError(data.error ?? 'Chưa tải được dữ liệu bình chọn.');
+      setError(voteData.error ?? 'Chưa tải được dữ liệu bình chọn.');
     }
+
+    if (questionData.questions) {
+      setQuestions(questionData.questions);
+    } else {
+      setQuestions(null);
+      setQuestionsError(questionData.error ?? 'Chưa tải được danh sách câu hỏi.');
+    }
+
+    if (voteData.counts || questionData.questions) {
+      setUpdatedAt(voteData.updatedAt ?? questionData.updatedAt ?? new Date().toISOString());
+    }
+
     setLoading(false);
   }
 
@@ -34,13 +72,35 @@ export function StatsPage() {
     void loadStats();
   }, []);
 
+  async function handleToggleAnswered(question: AudienceQuestion) {
+    const nextAnswered = !question.answered;
+    setUpdatingId(question.id);
+    setQuestionsError(null);
+
+    const result = await setQuestionAnswered(question.id, nextAnswered);
+    setUpdatingId(null);
+
+    if (!result.ok) {
+      setQuestionsError(result.error ?? 'Không cập nhật được trạng thái câu hỏi.');
+      return;
+    }
+
+    setQuestions((prev) =>
+      prev
+        ? prev.map((item) =>
+            item.id === question.id ? { ...item, answered: nextAnswered } : item,
+          )
+        : prev,
+    );
+  }
+
   function handleDownloadSql() {
     if (!counts) return;
     const stamp = updatedAt || new Date().toISOString();
     const dateTag = stamp.slice(0, 10);
     downloadTextFile(
       buildSsmsSqlScript(counts, stamp),
-      `study-and-mind-votes-${dateTag}.sql`,
+      `ap-luc-hoc-tap-votes-${dateTag}.sql`,
       'application/sql;charset=utf-8',
     );
   }
@@ -51,7 +111,18 @@ export function StatsPage() {
     const dateTag = stamp.slice(0, 10);
     downloadTextFile(
       buildVotesCsv(counts, stamp),
-      `study-and-mind-votes-${dateTag}.csv`,
+      `ap-luc-hoc-tap-votes-${dateTag}.csv`,
+      'text/csv;charset=utf-8',
+    );
+  }
+
+  function handleDownloadQuestionsCsv() {
+    if (!questions) return;
+    const stamp = updatedAt || new Date().toISOString();
+    const dateTag = stamp.slice(0, 10);
+    downloadTextFile(
+      buildQuestionsCsv(questions, stamp),
+      `ap-luc-hoc-tap-questions-${dateTag}.csv`,
       'text/csv;charset=utf-8',
     );
   }
@@ -60,14 +131,25 @@ export function StatsPage() {
     ? new Date(updatedAt).toLocaleString('vi-VN')
     : '';
 
+  const totalQuestions = questions?.length ?? 0;
+  const answeredCount = questions?.filter((q) => q.answered).length ?? 0;
+  const pendingCount = totalQuestions - answeredCount;
+  const filteredQuestions = (questions ?? []).filter((q) => {
+    if (questionFilter === 'pending') return !q.answered;
+    if (questionFilter === 'answered') return q.answered;
+    return true;
+  });
+
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="space-y-1">
           <p className="text-xs font-bold uppercase tracking-wider text-[#6b9e8e]">
-            Thống kê ẩn danh · Không lưu DASS-21
+            Thống kê &amp; Hỏi đáp ẩn danh · Talkshow Online
           </p>
-          <h1 className="text-2xl font-extrabold text-[#2f3437]">Tổng hợp bình chọn</h1>
+          <h1 className="text-2xl font-extrabold text-[#2f3437]">
+            Tổng hợp bình chọn &amp; Câu hỏi
+          </h1>
           {formattedTime && (
             <p className="text-xs text-[#5c6469]">Cập nhật lúc: {formattedTime}</p>
           )}
@@ -88,11 +170,11 @@ export function StatsPage() {
         <section className="rounded-2xl bg-[#fdf4df] border border-[#f4c97a] p-5 space-y-2.5 text-xs leading-relaxed text-[#7c5811]">
           <p className="font-bold flex items-center gap-1.5 text-sm">
             <AlertTriangle className="w-4 h-4 shrink-0" />
-            Cần kết nối Upstash Redis (free) trên Vercel để bắt đầu lưu số lượt
+            Cần kết nối Upstash Redis (free) trên Vercel để bắt đầu lưu số lượt &amp; câu hỏi
           </p>
           <ol className="list-decimal pl-5 space-y-1">
             <li>
-              Mở project <strong>study-and-mind</strong> trên Vercel → tab <strong>Storage</strong> →{' '}
+              Mở project trên Vercel → tab <strong>Storage</strong> →{' '}
               <strong>Create Database</strong> → chọn <strong>Upstash Redis</strong> (gói Free).
             </li>
             <li>Bấm <strong>Connect Project</strong> để Vercel tự gắn biến môi trường.</li>
@@ -107,6 +189,140 @@ export function StatsPage() {
           {error}
         </div>
       )}
+
+      <section id="questions" className="soft-card p-5 space-y-4 scroll-mt-20">
+        <div className="flex flex-wrap items-start justify-between gap-2">
+          <div className="space-y-0.5">
+            <h2 className="text-base font-extrabold text-[#2f3437] flex items-center gap-2">
+              <MessageSquareText className="w-4.5 h-4.5 text-[#4f7f70]" />
+              Câu hỏi khán giả (Q&amp;A)
+            </h2>
+            <p className="text-xs text-[#5c6469]">
+              Nhóm thuyết trình đánh dấu câu đã giải đáp khi trả lời trực tiếp.
+            </p>
+          </div>
+          <div className="flex items-center gap-2">
+            <span className="text-xs font-bold text-[#4f7f70] bg-[#e6f0ec] px-2.5 py-1 rounded-full whitespace-nowrap">
+              {pendingCount} chờ / {totalQuestions} câu
+            </span>
+            {questions && questions.length > 0 && (
+              <button
+                type="button"
+                onClick={handleDownloadQuestionsCsv}
+                className="px-3 min-h-8 rounded-xl bg-white border border-[#2f3437]/15 text-[11px] font-bold text-[#2f3437] inline-flex items-center gap-1 hover:bg-[#f2ece2] cursor-pointer"
+              >
+                <Download className="w-3.5 h-3.5" />
+                CSV
+              </button>
+            )}
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap gap-1.5">
+            {(
+              [
+                { id: 'all', label: `Tất cả (${totalQuestions})` },
+                { id: 'pending', label: `Chưa giải đáp (${pendingCount})` },
+                { id: 'answered', label: `Đã giải đáp (${answeredCount})` },
+              ] as const
+            ).map((tab) => {
+              const active = questionFilter === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setQuestionFilter(tab.id)}
+                  aria-pressed={active}
+                  className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors cursor-pointer ${
+                    active
+                      ? 'bg-[#6b9e8e] border-[#6b9e8e] text-white'
+                      : 'bg-[#faf7f2] border-[#2f3437]/10 text-[#5c6469] hover:bg-[#e6f0ec]'
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              );
+            })}
+          </div>
+
+          <a
+            href={buildHashHref('/questions')}
+            className="text-xs font-bold text-[#4f7f70] hover:underline whitespace-nowrap"
+          >
+            Mở trang gửi câu hỏi →
+          </a>
+        </div>
+
+        {configured && questionsError && (
+          <div className="rounded-xl bg-[#fbeae7] border border-[#d97766]/60 px-3.5 py-2.5 text-xs text-[#8c2d23]">
+            {questionsError}
+          </div>
+        )}
+
+        {questions && filteredQuestions.length === 0 && (
+          <p className="rounded-xl bg-[#faf7f2] border border-[#2f3437]/8 p-4 text-xs text-[#5c6469] text-center">
+            {totalQuestions === 0
+              ? 'Chưa có câu hỏi nào được gửi về.'
+              : 'Không có câu hỏi nào trong bộ lọc này.'}
+          </p>
+        )}
+
+        {questions && filteredQuestions.length > 0 && (
+          <div className="space-y-2.5">
+            {filteredQuestions.map((question) => {
+              const busy = updatingId === question.id;
+              const sentAt = new Date(question.createdAt).toLocaleString('vi-VN');
+              return (
+                <article
+                  key={question.id}
+                  className={`rounded-2xl p-4 border space-y-2.5 transition-colors ${
+                    question.answered
+                      ? 'bg-[#e6f0ec]/45 border-[#6b9e8e]/30'
+                      : 'bg-[#faf7f2] border-[#2f3437]/10'
+                  }`}
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="font-bold text-[#4f7f70] bg-white border border-[#6b9e8e]/25 px-2.5 py-0.5 rounded-full">
+                        {getTopicLabel(question.topic)}
+                      </span>
+                      <span className="text-[#5c6469]">{sentAt}</span>
+                    </div>
+
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => void handleToggleAnswered(question)}
+                      className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full font-bold transition-colors cursor-pointer disabled:opacity-60 ${
+                        question.answered
+                          ? 'bg-[#6b9e8e] text-white hover:bg-[#4f7f70]'
+                          : 'bg-white border border-[#2f3437]/15 text-[#2f3437] hover:bg-[#e6f0ec]'
+                      }`}
+                    >
+                      {question.answered ? (
+                        <>
+                          <CheckCircle2 className="w-3.5 h-3.5" />
+                          Đã giải đáp
+                        </>
+                      ) : (
+                        <>
+                          <Circle className="w-3.5 h-3.5" />
+                          Đánh dấu đã trả lời
+                        </>
+                      )}
+                    </button>
+                  </div>
+
+                  <p className="text-sm leading-relaxed text-[#2f3437] whitespace-pre-wrap break-words">
+                    {question.content}
+                  </p>
+                </article>
+              );
+            })}
+          </div>
+        )}
+      </section>
 
       {counts && (
         <>
@@ -134,7 +350,9 @@ export function StatsPage() {
               </button>
             </div>
             <p className="text-[11px] text-[#5c6469] leading-relaxed">
-              Mở file <code>.sql</code> trong <strong>SQL Server Management Studio (SSMS)</strong>, chọn database của bạn rồi bấm <strong>Execute (F5)</strong> để tạo bảng <code>dbo.StudyAndMindVotes</code> và nạp toàn bộ số lượt bình chọn.
+              Mở file <code>.sql</code> trong <strong>SQL Server Management Studio (SSMS)</strong>,
+              chọn database của bạn rồi bấm <strong>Execute (F5)</strong> để tạo bảng{' '}
+              <code>dbo.StudyAndMindVotes</code> và nạp toàn bộ số lượt bình chọn.
             </p>
           </section>
 

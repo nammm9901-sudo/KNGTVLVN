@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildSsmsSqlScript, buildVotesCsv } from '../sqlExport';
+import { buildQuestionsCsv, buildSsmsSqlScript, buildVotesCsv } from '../sqlExport';
 import { createEmptyVoteCounts } from '../voteSchema';
 
 describe('sqlExport for SSMS & CSV', () => {
@@ -32,5 +32,25 @@ describe('sqlExport for SSMS & CSV', () => {
     expect(csv).toContain('weather,cloudy');
     expect(csv).toContain('"Áp lực điểm số, thi cử"');
     expect(csv).toContain(',7');
+  });
+
+  it('generates UTF-8 BOM CSV for audience questions', () => {
+    const csv = buildQuestionsCsv(
+      [
+        {
+          id: 'q-1',
+          content: 'Làm sao cân bằng "học" và làm thêm?',
+          topic: 'ngoai-tai',
+          createdAt: '2026-12-29T09:00:00.000Z',
+          answered: true,
+        },
+      ],
+      '2026-12-29T10:00:00.000Z',
+    );
+    expect(csv.startsWith('\uFEFF')).toBe(true);
+    expect(csv).toContain('snapshot_at,id,topic,status,created_at,content');
+    expect(csv).toContain('q-1');
+    expect(csv).toContain('Đã giải đáp');
+    expect(csv).toContain('"Làm sao cân bằng ""học"" và làm thêm?"');
   });
 });

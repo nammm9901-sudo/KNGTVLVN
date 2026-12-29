@@ -1,4 +1,4 @@
-import { ArrowRight, Gift, HeartHandshake, ShieldCheck } from 'lucide-react';
+import { ArrowRight, Gift, HeartHandshake, MessageCircleQuestion } from 'lucide-react';
 import { SITE_CONFIG } from '../config/site';
 import { buildHashHref } from '../lib/hashRoute';
 
@@ -20,7 +20,7 @@ export function HomePage({ hasProgress, onResetJourney }: HomePageProps) {
             {SITE_CONFIG.programName}
           </h1>
           <p className="text-sm font-bold tracking-widest text-[#6b9e8e]">
-            “{SITE_CONFIG.programTagline}”
+            &amp; {SITE_CONFIG.programTagline}
           </p>
         </div>
 
@@ -51,14 +51,14 @@ export function HomePage({ hasProgress, onResetJourney }: HomePageProps) {
 
       <section className="grid grid-cols-2 gap-3" aria-label="Lối tắt nhanh">
         <a
-          href={buildHashHref('/dass-21')}
+          href={buildHashHref('/questions')}
           className="soft-card p-4 flex flex-col gap-2 hover:bg-[#fdf4df]/70 transition-colors"
         >
           <span className="w-9 h-9 rounded-xl bg-[#fdf4df] text-[#9b6e19] flex items-center justify-center">
-            <ShieldCheck className="w-4.5 h-4.5" />
+            <MessageCircleQuestion className="w-4.5 h-4.5" />
           </span>
-          <span className="text-sm font-bold text-[#2f3437]">Tự sàng lọc</span>
-          <span className="text-xs text-[#5c6469]">DASS-21 bảo mật</span>
+          <span className="text-sm font-bold text-[#2f3437]">Gửi câu hỏi</span>
+          <span className="text-xs text-[#5c6469]">Hỏi đáp ẩn danh</span>
         </a>
 
         <a

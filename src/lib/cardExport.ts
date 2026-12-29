@@ -149,7 +149,7 @@ export async function exportBlindBoxCardPng(card: BlindBoxCard): Promise<void> {
   ctx.font = '500 26px "Be Vietnam Pro", system-ui, sans-serif';
   ctx.fillText('Lưu lại để nhắc mình dịu dàng hơn mỗi ngày', width / 2, height - 155);
 
-  triggerDownload(canvas, `study-and-mind-the-${card.code}.png`);
+  triggerDownload(canvas, `ap-luc-hoc-tap-the-${card.code}.png`);
 }
 
 export async function exportPromiseCardPng(promiseText: string): Promise<void> {
@@ -189,5 +189,5 @@ export async function exportPromiseCardPng(promiseText: string): Promise<void> {
   ctx.font = '500 26px "Be Vietnam Pro", system-ui, sans-serif';
   ctx.fillText('Bạn xứng đáng được lắng nghe, nghỉ ngơi và chăm sóc.', width / 2, height - 155);
 
-  triggerDownload(canvas, 'study-and-mind-loi-hua-nho.png');
+  triggerDownload(canvas, 'ap-luc-hoc-tap-loi-hua-nho.png');
 }

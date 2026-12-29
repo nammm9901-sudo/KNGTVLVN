@@ -1,4 +1,4 @@
-import { BookOpen, Download, HeartHandshake } from 'lucide-react';
+import { BookOpen, Download, HeartHandshake, MessageCircleQuestion } from 'lucide-react';
 import { StepActions } from '../components/AppShell';
 import { CLOSING_MESSAGE, PROMISE_SUGGESTIONS } from '../data/workshopContent';
 import { exportPromiseCardPng } from '../lib/cardExport';
@@ -79,6 +79,13 @@ export function PromisePage({ promiseText, onChangePromise }: PromisePageProps) 
       <section className="soft-card p-5 space-y-3 text-center">
         <p className="text-sm leading-relaxed text-[#2f3437]">{CLOSING_MESSAGE}</p>
         <div className="grid grid-cols-1 gap-2 pt-1">
+          <a
+            href={buildHashHref('/questions')}
+            className="min-h-11 px-4 rounded-2xl bg-[#fdf4df] text-[#7c5811] text-xs font-bold inline-flex items-center justify-center gap-2 hover:bg-[#fae7be] transition-colors"
+          >
+            <MessageCircleQuestion className="w-4 h-4" />
+            Gửi câu hỏi cho nhóm thuyết trình
+          </a>
           <a
             href={buildHashHref('/handbook')}
             className="min-h-11 px-4 rounded-2xl bg-[#e6f0ec] text-[#285e42] text-xs font-bold inline-flex items-center justify-center gap-2 hover:bg-[#d7e8e1] transition-colors"

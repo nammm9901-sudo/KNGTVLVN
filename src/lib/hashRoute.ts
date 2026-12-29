@@ -6,7 +6,7 @@ export const VALID_ROUTES = [
   '/backpack',
   '/blindbox',
   '/promise',
-  '/dass-21',
+  '/questions',
   '/handbook',
   '/stats',
 ] as const;

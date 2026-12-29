@@ -58,21 +58,6 @@ export const WEATHER_OPTIONS: WeatherOption[] = [
   },
 ];
 
-export const THREE_NO_COMMITMENTS = [
-  {
-    title: 'KHÔNG có đúng hay sai',
-    detail: 'Chọn theo cảm nhận thật trong 7 ngày gần đây, đừng chọn đáp án "đẹp".',
-  },
-  {
-    title: 'KHÔNG lưu hay công khai điểm',
-    detail: 'Tính 100% trên điện thoại, không gửi về server hay thu thập tên.',
-  },
-  {
-    title: 'KHÔNG phải chẩn đoán bệnh',
-    detail: 'Chỉ là công cụ sàng lọc — bạn có quyền bỏ qua hoặc dừng bất cứ lúc nào.',
-  },
-];
-
 export interface PressureStone {
   id: string;
   emoji: string;
@@ -123,7 +108,7 @@ export const BLIND_BOX_CARDS: BlindBoxCard[] = [
     code: '01',
     title: 'Giá trị bản thân',
     message:
-      'Bạn không cần phải giỏi mọi thứ để trở nên có giá trị. Bảng điểm không bao giờ đo hết được con người bạn.',
+      'Điểm số là một tấm ảnh chụp khoảnh khắc, không phải bản án định nghĩa cả cuộc đời bạn. Hôm nay bạn đã rất cố gắng rồi.',
     accent: '#6B9E8E',
   },
   {
@@ -131,56 +116,72 @@ export const BLIND_BOX_CARDS: BlindBoxCard[] = [
     code: '02',
     title: 'Quyền nghỉ ngơi',
     message:
-      'Nghỉ ngơi không phải là tụt lại phía sau. Điện thoại còn cần cắm sạc, huống hồ là bạn.',
+      'Bạn không cần phải hoàn hảo để xứng đáng được nghỉ ngơi. Ngủ đủ một giấc tối nay cũng là một cách chăm lo cho tương lai đấy.',
     accent: '#E3B055',
   },
   {
     id: 3,
     code: '03',
-    title: 'Không đơn độc',
+    title: 'Hành trình riêng',
     message:
-      'Bạn không bắt buộc phải tự mình gánh tất cả. Mở lời nhờ giúp đỡ cũng là một dạng dũng khí.',
-    accent: '#5E8D9E',
+      'Người giỏi hơn bạn có xuất phát điểm và hành trình khác bạn. So sánh mình của hôm nay với mình của tháng trước là đủ rồi.',
+    accent: '#D97766',
   },
   {
     id: 4,
     code: '04',
-    title: 'Cho phép mình không ổn',
+    title: 'Lớn lên cần thời gian',
     message:
-      'Không phải ngày nào bạn cũng cần tích cực và mạnh mẽ. Hôm nay chỉ cần hoàn thành những việc tối thiểu thôi đã đủ giỏi rồi.',
-    accent: '#8C7AA9',
+      'Cây không lớn lên vì bị kéo thân mỗi ngày — nó lớn nhờ có nước, có nắng và có thời gian. Bạn cũng vậy nhé!',
+    accent: '#5F8F78',
   },
   {
     id: 5,
     code: '05',
-    title: 'Bớt so sánh',
+    title: 'Không đơn độc',
     message:
-      "Đừng lấy 'hậu trường' còn lộn xộn của mình đi so với 'sân khấu đã chỉnh màu' của người khác.",
-    accent: '#D97766',
+      'Khi mọi thứ quá nặng, bạn không bắt buộc phải gồng hết một mình. Một lời hỏi thăm bạn bè, một cái ôm hay một buổi trò chuyện không hề làm bạn yếu đi.',
+    accent: '#5E8D9E',
   },
   {
     id: 6,
     code: '06',
     title: 'Tiến bộ nhỏ',
     message:
-      'Một trang giấy viết xong dù chưa hoàn hảo vẫn tốt hơn một bản kế hoạch tuyệt vời chỉ nằm trong đầu.',
+      'Làm được 1 bước nhỏ hôm nay vẫn tuyệt vời hơn rất nhiều so với đứng yên chờ mình đủ mạnh mới dám bắt đầu.',
     accent: '#6B9E8E',
   },
   {
     id: 7,
     code: '07',
-    title: 'Đối thoại tử tế',
+    title: 'Nhìn lại chặng đường',
     message:
-      'Hãy thử nói chuyện với chính mình nhẹ nhàng bằng một nửa cách bạn vẫn an ủi đứa bạn thân.',
+      'Đừng vì một môn học khó mà quên mất rằng bạn đã từng vượt qua rất nhiều kỳ thi tưởng chừng không qua nổi trước đây.',
     accent: '#C98A5B',
   },
   {
     id: 8,
     code: '08',
-    title: 'Một câu nhắc nhở',
+    title: 'Nỗ lực đủ đầy',
     message:
-      'Nếu hôm nay bạn chưa kịp làm gì lớn lao, thì việc bạn vẫn đang cố gắng đi tiếp cũng đã xứng đáng được vỗ về rồi.',
-    accent: '#5F8F78',
+      'Nếu hôm nay năng lượng của bạn chỉ có 30%, và bạn đã dùng hết 30% đó rồi — tức là hôm nay bạn đã nỗ lực 100% rồi.',
+    accent: '#8C7AA9',
+  },
+  {
+    id: 9,
+    code: '09',
+    title: 'Chậm lại để lấy đà',
+    message:
+      'Cho phép mình chậm lại một nhịp để thở sâu không phải là tụt lại phía sau — đó là cách bạn lấy đà để đi được xa hơn.',
+    accent: '#5E8D9E',
+  },
+  {
+    id: 10,
+    code: '10',
+    title: 'Lắng nghe chính mình',
+    message:
+      'Cảm ơn bạn đã ngồi lại đây tối/hôm nay để lắng nghe chính mình. Mong những ngày tới của bạn nhẹ nhàng hơn và luôn có người đồng hành.',
+    accent: '#E3B055',
   },
 ];
 
@@ -197,14 +198,12 @@ export const CLOSING_MESSAGE =
   'Trước khi là một sinh viên giỏi, bạn là một con người xứng đáng được lắng nghe, nghỉ ngơi và chăm sóc — ngay cả khi chưa đạt được bất kỳ thành tích nào. Cảm ơn bạn đã cho chính mình một khoảng lắng lại hôm nay!';
 
 export const WHEN_TO_SEEK_HELP = [
-  'Khi cảm giác mệt mỏi, lo âu hoặc mất hứng thú kéo dài trên 2 tuần và làm gián đoạn việc học, giấc ngủ hay sinh hoạt.',
-  'Khi kết quả sàng lọc ở mức Nặng / Rất nặng, hoặc bạn xuất hiện suy nghĩ muốn bỏ cuộc / tự làm hại bản thân.',
+  'Khi cảm giác kiệt sức, mất ngủ, lo âu hoặc chán nản kéo dài trên 2 tuần và làm cản trở sinh hoạt/việc học hàng ngày.',
+  'Khi bạn xuất hiện suy nghĩ muốn bỏ cuộc hoặc tự làm hại bản thân.',
 ];
 
 export const SAFETY_PRINCIPLES = [
-  'DASS-21 là công cụ sàng lọc biểu hiện stress, lo âu và trầm cảm — không phải test chẩn đoán bệnh.',
-  'Điểm số không định nghĩa bạn là ai. Hãy xem đó như đèn báo trên bảng điều khiển xe máy nhắc bạn kiểm tra lại năng lượng.',
-  'Việc tham gia tự sàng lọc hoàn toàn tự nguyện; bạn có quyền dừng lại bất kỳ lúc nào.',
-  'Web không thu thập họ tên, MSSV hay điểm số cá nhân.',
+  'Các câu hỏi và lượt bình chọn đều ẩn danh — vui lòng không ghi họ tên, MSSV hay thông tin định danh cá nhân.',
+  'Nội dung chương trình mang tính chia sẻ kiến thức và kỹ năng ứng phó áp lực học tập, không thay thế tư vấn hay điều trị y khoa.',
   'Nếu bạn hoặc bạn bè có ý định tự làm hại bản thân, hãy kết nối ngay với người thân tin cậy, Phòng Tham vấn hoặc cơ sở y tế gần nhất.',
 ];
