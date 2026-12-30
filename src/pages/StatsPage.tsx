@@ -311,7 +311,7 @@ export function StatsPage() {
             </h2>
             <p className="text-xs leading-relaxed text-[#5c6469]">
               Mặc định đóng. Khi bật mở, người dùng tải lại trang <code>#/blindbox</code> (hoặc bấm
-              Kiểm tra lại) để mở khóa hộp quà.
+              Tải lại trang) để mở khóa hộp quà.
             </p>
           </div>
           <span

@@ -137,7 +137,7 @@ export function BlindBoxPage({ openedCardIds, openedBoxNumber, onOpenCard }: Bli
                   className={`w-3.5 h-3.5 ${checkingStatus ? 'animate-spin' : ''}`}
                   aria-hidden="true"
                 />
-                {checkingStatus ? 'Đang kiểm tra...' : 'Kiểm tra lại'}
+                {checkingStatus ? 'Đang kiểm tra...' : 'Tải lại trang'}
               </button>
             )}
           </div>
